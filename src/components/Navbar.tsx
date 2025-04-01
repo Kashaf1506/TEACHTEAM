@@ -3,8 +3,8 @@ import Link from 'next/link';
 
 const Navbar: React.FC = () => {
   return (
-    <nav className="bg-gray-800 text-white p-4">
-      <ul className="flex gap-4">
+    <nav className="navbar">
+      <ul className="navbar-list">
         <li><Link href="/">Home</Link></li>
         <li><Link href="/sign-in">Sign In</Link></li>
         <li><Link href="/sign-up">Sign Up</Link></li>
@@ -14,3 +14,4 @@ const Navbar: React.FC = () => {
 };
 
 export default Navbar;
+

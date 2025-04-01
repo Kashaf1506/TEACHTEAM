@@ -30,37 +30,36 @@ const SignInForm: React.FC = () => {
       <Navbar />
 
       {/* Main Content */}
-      <div className="p-4 max-w-md mx-auto mt-8">
-        <h2 className="text-2xl font-bold mb-4 text-center">Sign In</h2>
-        <form onSubmit={handleSubmit} className="space-y-4 bg-white p-6 shadow-md rounded-lg">
+      <div className="signin-container">
+        <h2 className="signin-heading">Sign In</h2>
+        <form onSubmit={handleSubmit} className="signin-form">
           <div>
-            <label className="block font-semibold">Email</label>
+            <label className="signin-label">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="border p-2 w-full rounded"
+              className="signin-input"
               required
             />
           </div>
           <div>
-            <label className="block font-semibold">Password</label>
+            <label className="signin-label">Password</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="border p-2 w-full rounded"
+              className="signin-input"
               required
             />
           </div>
-          <button type="submit" className="bg-blue-500 text-white p-2 w-full rounded">
+          <button type="submit" className="signin-button">
             Sign In
           </button>
         </form>
-        <p className={`mt-2 text-center ${message === 'Login successful!' ? 'text-green-600' : 'text-red-600'}`}>
-  {message}
-</p>
-
+        <p className={`signin-message ${message === 'Login successful!' ? 'success' : 'error'}`}>
+          {message}
+        </p>
       </div>
 
       {/* Footer */}

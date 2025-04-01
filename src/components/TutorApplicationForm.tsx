@@ -25,54 +25,57 @@ const TutorApplicationForm: React.FC = () => {
   };
 
   return (
-    <div className="p-4">
-      <h2 className="text-xl mb-4">Tutor Application</h2>
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="tutor-form-container">
+      <h2 className="tutor-form-heading">Tutor Application</h2>
+      <form onSubmit={handleSubmit} className="tutor-form">
         <div>
-          <label>Name</label>
+          <label className="tutor-form-label">Name</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="border p-2 w-full"
+            className="tutor-form-input"
             required
           />
         </div>
         <div>
-          <label>Course</label>
+          <label className="tutor-form-label">Course</label>
           <input
             type="text"
             value={course}
             onChange={(e) => setCourse(e.target.value)}
-            className="border p-2 w-full"
+            className="tutor-form-input"
             required
           />
         </div>
         <div>
-          <label>Skills</label>
+          <label className="tutor-form-label">Skills</label>
           <input
             type="text"
             value={skills}
             onChange={(e) => setSkills(e.target.value)}
-            className="border p-2 w-full"
+            className="tutor-form-input"
             required
           />
         </div>
         <div>
-          <label>Availability</label>
+          <label className="tutor-form-label">Availability</label>
           <input
             type="text"
             value={availability}
             onChange={(e) => setAvailability(e.target.value)}
-            className="border p-2 w-full"
+            className="tutor-form-input"
             required
           />
         </div>
-        <button type="submit" className="bg-blue-500 text-white p-2">Submit Application</button>
+        <button type="submit" className="tutor-form-button">
+          Submit Application
+        </button>
       </form>
-      {message && <p>{message}</p>}
+      {message && <p className="tutor-form-message">{message}</p>}
     </div>
   );
 };
 
 export default TutorApplicationForm;
+

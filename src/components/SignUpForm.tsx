@@ -45,34 +45,34 @@ const SignUpForm: React.FC = () => {
       <Navbar />
 
       {/* Main Content */}
-      <div className="p-4 max-w-md mx-auto mt-8">
-        <h2 className="text-2xl font-bold mb-4 text-center">Sign Up</h2>
-        <form onSubmit={handleSubmit} className="space-y-4 bg-white p-6 shadow-md rounded-lg">
+      <div className="signup-container">
+        <h2 className="signup-heading">Sign Up</h2>
+        <form onSubmit={handleSubmit} className="signup-form">
           <div>
-            <label className="block font-semibold">Email</label>
+            <label className="signup-label">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="border p-2 w-full rounded"
+              className="signup-input"
               required
             />
           </div>
           <div>
-            <label className="block font-semibold">Password</label>
+            <label className="signup-label">Password</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="border p-2 w-full rounded"
+              className="signup-input"
               required
             />
           </div>
-          <button type="submit" className="bg-blue-500 text-white p-2 w-full rounded">
+          <button type="submit" className="signup-button">
             Sign Up
           </button>
         </form>
-        {message && <p className="mt-2 text-green-600 text-center">{message}</p>}
+        {message && <p className="signup-message">{message}</p>}
       </div>
 
       {/* Footer */}
@@ -82,3 +82,4 @@ const SignUpForm: React.FC = () => {
 };
 
 export default SignUpForm;
+
