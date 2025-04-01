@@ -12,8 +12,24 @@ const SignUpForm: React.FC = () => {
     e.preventDefault();
 
     if (email && password) {
-      localStorage.setItem('userEmail', email);
-      localStorage.setItem('userPassword', password);
+      // Retrieve existing users from localStorage
+      const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
+      
+      if (!Array.isArray(existingUsers)) {
+        localStorage.setItem('users', JSON.stringify([]));
+      }
+      
+      // Check if the email is already registered
+      if (existingUsers.some((user: any) => user.email === email)) {
+        setMessage('User already exists!');
+        return;
+      }
+
+      // Add new user
+      const newUser = { email, password };
+      const updatedUsers = [...existingUsers, newUser];
+      localStorage.setItem('users', JSON.stringify(updatedUsers));
+
       setMessage('Sign up successful!');
     } else {
       setMessage('Please enter both email and password.');

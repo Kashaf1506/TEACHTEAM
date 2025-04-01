@@ -57,7 +57,10 @@ const SignInForm: React.FC = () => {
             Sign In
           </button>
         </form>
-        {message && <p className="mt-2 text-center text-red-600">{message}</p>}
+        <p className={`mt-2 text-center ${message === 'Login successful!' ? 'text-green-600' : 'text-red-600'}`}>
+  {message}
+</p>
+
       </div>
 
       {/* Footer */}
