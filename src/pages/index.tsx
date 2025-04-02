@@ -1,10 +1,11 @@
 // pages/index.tsx
+
 import React, { useState, useEffect } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import Navbar from '../components/Navbar'; // Import Navbar
+import Navbar from '../components/Navbar';
 import Link from 'next/link';
-import '../styles/globals.css'; // Importing global CSS file
+import '../styles/globals.css'; // Importing the separate CSS file
 
 const Home = () => {
   const [applicants, setApplicants] = useState<any[]>([]);
@@ -17,9 +18,8 @@ const Home = () => {
 
   return (
     <div className="homepage-container">
-      
-          <Header />
-        <Navbar />
+      <Header />
+      <Navbar />
   
       <main className="homepage-main">
         <section>
@@ -38,7 +38,7 @@ const Home = () => {
             <p className="homepage-section-description">
               Looking for a tutor? Browse applicants and select the one that fits your requirements.
             </p>
-            <Link href="/tutor-page"className="homepage-link">View applicants</Link>
+            <Link href="/tutor-page" className="homepage-link">View applicants</Link>
           </div>
         </section>
 

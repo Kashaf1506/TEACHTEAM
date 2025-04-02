@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { useLocalStorage } from '../utils/useLocalStorage';
-import Header from '../components/Header'; // Import Header
-import Navbar from '../components/Navbar'; // Import Navbar
-import Footer from '../components/Footer'; // Import Footer
+import Header from '../components/Header';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import { useRouter } from 'next/router';
 
 const SignInForm: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [storedUsers] = useLocalStorage('users', []);
+  const router = useRouter();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,20 +19,21 @@ const SignInForm: React.FC = () => {
 
     if (user) {
       setMessage('Login successful!');
+      setIsModalOpen(true); // Open the modal
     } else {
       setMessage('Invalid credentials');
     }
   };
 
+  const handleNavigation = (path: string) => {
+    setIsModalOpen(false);
+    router.push(path);
+  };
+
   return (
     <div>
-      {/* Header */}
       <Header />
-
-      {/* Navbar */}
       <Navbar />
-
-      {/* Main Content */}
       <div className="signin-container">
         <h2 className="signin-heading">Sign In</h2>
         <form onSubmit={handleSubmit} className="signin-form">
@@ -61,9 +65,25 @@ const SignInForm: React.FC = () => {
           {message}
         </p>
       </div>
-
-      {/* Footer */}
       <Footer />
+
+      {/* Basic Modal */}
+      {isModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>Welcome!</h2>
+            <p>Would you like to become a tutor or view applicants?</p>
+            <div className="modal-buttons">
+              <button onClick={() => handleNavigation('/tutor-application')} className="modal-button blue">
+                Become a Tutor!
+              </button>
+              <button onClick={() => handleNavigation('/tutor-page')} className="modal-button gray">
+                View Applicants
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
