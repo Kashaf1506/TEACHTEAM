@@ -10,7 +10,7 @@ const Navbar: React.FC = () => {
         <li><Link href="/sign-in">Sign In</Link></li>
         <li><Link href="/sign-up">Sign Up</Link></li>
         <li><Link href="/tutor-application">Become a Tutor!</Link></li>
-        <li><Link href="/tutor-page">Tutors</Link></li>
+        <li><Link href="/tutor-page">Applicants</Link></li>
       </ul>
     </nav>
   );

@@ -38,7 +38,7 @@ const Home = () => {
             <p className="homepage-section-description">
               Looking for a tutor? Browse applicants and select the one that fits your requirements.
             </p>
-            <Link href="/lecturer-dashboard" className="homepage-link">View applicants</Link>
+            <Link href="/tutor-page"className="homepage-link">View applicants</Link>
           </div>
         </section>
 
