@@ -177,6 +177,12 @@ body {
   width: 300px;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s ease-in-out;
+
+/* Main section */
+.homepage-main {
+  flex-grow: 1;
+  padding: 2rem 1rem;
+  background-color: #f9f9f9;
 }
 
 .info-box:hover {
@@ -318,3 +324,26 @@ body {
   opacity: 0.8;
 }
 
+/* Tutor Application Page Styles */
+.tutor-container {
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background-color: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  font-family: Arial, sans-serif;
+}
+
+.tutor-header {
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: bold;
+  margin-bottom: 1.5rem;
+}
+
+.tutor-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
