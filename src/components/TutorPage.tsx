@@ -33,7 +33,6 @@ const TutorPage: React.FC = () => {
     alert('Application submitted!');
   };
 
-
   return (
     <div>
       <Header />
@@ -66,6 +65,24 @@ const TutorPage: React.FC = () => {
               <option value="">-- Select --</option>
               <option value="Tutor">Tutor</option>
               <option value="Lab Assistant">Lab Assistant</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="tutor-label">Select Course</label>
+            <select
+              name="course"
+              value={formData.course}
+              onChange={handleChange}
+              required
+              className="tutor-select"
+            >
+              <option value="">-- Select Course --</option>
+              {courses.map((course) => (
+                <option key={course.code} value={course.code}>
+                  {course.code} - {course.name}
+                </option>
+              ))}
             </select>
           </div>
 
