@@ -15,6 +15,11 @@ const TutorPage: React.FC = () => {
     credentials: '',
   });
 
+  const courses = [
+    { code: 'COSC1234', name: 'Full Stack Development' },
+    { code: 'COSC2345', name: 'Data Structures' },
+    { code: 'COSC3456', name: 'Machine Learning' },
+  ];
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -27,6 +32,7 @@ const TutorPage: React.FC = () => {
     localStorage.setItem('tutorApplication', JSON.stringify(formData));
     alert('Application submitted!');
   };
+
 
   return (
     <div>
@@ -46,6 +52,21 @@ const TutorPage: React.FC = () => {
               required
               className="tutor-input"
             />
+          </div>
+
+          <div>
+            <label className="tutor-label">Select Role</label>
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              required
+              className="tutor-select"
+            >
+              <option value="">-- Select --</option>
+              <option value="Tutor">Tutor</option>
+              <option value="Lab Assistant">Lab Assistant</option>
+            </select>
           </div>
 
           <button type="submit" className="tutor-button">
