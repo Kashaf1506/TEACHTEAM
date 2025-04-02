@@ -1,5 +1,3 @@
-// pages/index.tsx
-
 import React, { useState, useEffect } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -25,29 +23,38 @@ const Home = () => {
         <section>
           <h2 className="homepage-section-header">Welcome to the Tutor Management System</h2>
           
-          <div className="text-center mb-12">
-            <h3 className="text-xl font-semibold">For Applicants</h3>
-            <p className="homepage-section-description">
-              Are you looking to become a tutor? Fill out the form and submit your details to apply.
-            </p>
-            <Link href="/sign-up" className="homepage-link">Sign up as an applicant</Link>
-          </div>
+          {/* Side-by-side Boxes for Applicants & Lecturers */}
+          <div className="info-boxes">
+            {/* For Applicants */}
+            <div className="info-box">
+              <h3 className="info-box-title">For Applicants</h3>
+              <p className="info-box-description">
+                Are you looking to become a tutor? Fill out the form and submit your details to apply.
+              </p>
+              <Link href="/sign-up">
+                <button className="info-box-button">Sign up as an applicant</button>
+              </Link>
+            </div>
 
-          <div className="text-center">
-            <h3 className="text-xl font-semibold">For Lecturers</h3>
-            <p className="homepage-section-description">
-              Looking for a tutor? Browse applicants and select the one that fits your requirements.
-            </p>
-            <Link href="/tutor-page" className="homepage-link">View applicants</Link>
+            {/* For Lecturers */}
+            <div className="info-box">
+              <h3 className="info-box-title">For Lecturers</h3>
+              <p className="info-box-description">
+                Looking for a tutor? Browse applicants and select the one that fits your requirements.
+              </p>
+              <Link href="/tutor-page">
+                <button className="info-box-button">View applicants</button>
+              </Link>
+            </div>
           </div>
         </section>
 
         {/* Display Applicants for Lecturer's View */}
-        <section className="mt-12">
-          <h3 className="text-2xl font-semibold text-center">Applicants</h3>
-          <div className="mt-6">
+        <section className="applicants-section">
+          <h3 className="applicants-title">Applicants</h3>
+          <div className="applicants-list">
             {applicants.length === 0 ? (
-              <p>No applicants found. Please encourage applicants to sign up!</p>
+              <p className="no-applicants-message">No applicants found. Please encourage applicants to sign up!</p>
             ) : (
               <ul className="applicant-list">
                 {applicants.map((applicant, index) => (
@@ -62,6 +69,7 @@ const Home = () => {
           </div>
         </section>
       </main>
+      
       <Footer />
     </div>
   );
