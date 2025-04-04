@@ -86,6 +86,56 @@ const TutorPage: React.FC = () => {
             </select>
           </div>
 
+          <div>
+            <label className="tutor-label">Previous Roles</label>
+            <input
+              type="text"
+              name="previousRoles"
+              value={formData.previousRoles}
+              onChange={handleChange}
+              className="tutor-input"
+            />
+          </div>
+
+          <div>
+            <label className="tutor-label">Availability</label>
+            <select
+              name="availability"
+              value={formData.availability}
+              onChange={handleChange}
+              required
+              className="tutor-select"
+            >
+              <option value="">-- Select --</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Full-time">Full-time</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="tutor-label">Skills</label>
+            <input
+              type="text"
+              name="skills"
+              value={formData.skills}
+              onChange={handleChange}
+              className="tutor-input"
+              required
+            />
+          </div>
+          
+          <div>
+            <label className="tutor-label">Academic Credentials</label>
+            <input
+              type="text"
+              name="credentials"
+              value={formData.credentials}
+              onChange={handleChange}
+              className="tutor-input"
+              required
+            />
+          </div>
+
           <button type="submit" className="tutor-button">
             Submit Application
           </button>
