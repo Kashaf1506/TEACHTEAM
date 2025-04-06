@@ -21,7 +21,7 @@ const Home = () => {
   
       <main className="homepage-main">
         <section>
-          <h2 className="homepage-section-header">Welcome to the TeachTeam!</h2>
+          <h2 className="homepage-section-header">Welcome to TeachTeam!</h2>
           
           {/* Side-by-side Boxes for Applicants & Lecturers */}
           <div className="info-boxes">

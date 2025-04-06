@@ -8,10 +8,29 @@ const SignUpForm: React.FC = () => {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
 
+  // ✅ Add this password strength check
+  const isPasswordStrong = (pwd: string): boolean => {
+    const lengthCheck = pwd.length >= 8;
+    const upperCheck = /[A-Z]/.test(pwd);
+    const lowerCheck = /[a-z]/.test(pwd);
+    const numberCheck = /[0-9]/.test(pwd);
+    const specialCheck = /[!@#$%^&*(),.?":{}|<>]/.test(pwd);
+
+    return lengthCheck && upperCheck && lowerCheck && numberCheck && specialCheck;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (email && password) {
+      // ✅ Password validation inserted here
+      if (!isPasswordStrong(password)) {
+        setMessage(
+          'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.'
+        );
+        return;
+      }
+
       // Retrieve existing users from localStorage
       const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
       
@@ -82,4 +101,3 @@ const SignUpForm: React.FC = () => {
 };
 
 export default SignUpForm;
-
