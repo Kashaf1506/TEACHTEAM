@@ -1,82 +1,150 @@
-import { useState } from 'react';
-import { useLocalStorage } from '../utils/useLocalStorage';
+import React, { useState } from 'react';
+import TutorApplicationForm from '../components/TutorApplicationForm'; // Import the form
+import Header from '../components/Header';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
+const TutorPage: React.FC = () => {
+  const [formData, setFormData] = useState({
+    name: '',
+    role: '',
+    course: '',
+    previousRoles: '',
+    availability: '',
+    skills: '',
+    credentials: '',
+  });
 
-// Define the type for a tutor
-interface Tutor {
-  name: string;
-  course: string;
-  skills: string;
-  availability: string;
-}
+  const courses = [
+    { code: 'COSC1234', name: 'Full Stack Development' },
+    { code: 'COSC2345', name: 'Data Structures' },
+    { code: 'COSC3456', name: 'Machine Learning' },
+  ];
 
-const TutorApplicationForm: React.FC = () => {
-  const [name, setName] = useState('');
-  const [course, setCourse] = useState('');
-  const [skills, setSkills] = useState('');
-  const [availability, setAvailability] = useState('');
-  const [message, setMessage] = useState('');
-  const [tutors, setTutors] = useLocalStorage<Tutor[]>('tutors', []); // Set the correct type for tutors
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData((prevData) => ({ ...prevData, [name]: value }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const newTutor: Tutor = { name, course, skills, availability }; // Ensure newTutor is typed correctly
-    setTutors([...tutors, newTutor]);
-    setMessage('Application submitted successfully!');
+
+    localStorage.setItem('tutorApplication', JSON.stringify(formData));
+    alert('Application submitted!');
   };
 
   return (
-    <div className="tutor-form-container">
-      <h2 className="tutor-form-heading">Tutor Application</h2>
-      <form onSubmit={handleSubmit} className="tutor-form">
-        <div>
-          <label className="tutor-form-label">Name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="tutor-form-input"
-            required
-          />
-        </div>
-        <div>
-          <label className="tutor-form-label">Course</label>
-          <input
-            type="text"
-            value={course}
-            onChange={(e) => setCourse(e.target.value)}
-            className="tutor-form-input"
-            required
-          />
-        </div>
-        <div>
-          <label className="tutor-form-label">Skills</label>
-          <input
-            type="text"
-            value={skills}
-            onChange={(e) => setSkills(e.target.value)}
-            className="tutor-form-input"
-            required
-          />
-        </div>
-        <div>
-          <label className="tutor-form-label">Availability</label>
-          <input
-            type="text"
-            value={availability}
-            onChange={(e) => setAvailability(e.target.value)}
-            className="tutor-form-input"
-            required
-          />
-        </div>
-        <button type="submit" className="tutor-form-button">
-          Submit Application
-        </button>
-      </form>
-      {message && <p className="tutor-form-message">{message}</p>}
+    <div>
+      <Header />
+      <Navbar />
+
+      <main className="tutor-container">
+        <h2 className="tutor-header">Apply for Tutor/Lab Assistant Role</h2>
+        <form onSubmit={handleSubmit}>
+          <div>
+            <label className="tutor-label">Full Name</label>
+            <input
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+              className="tutor-input"
+            />
+          </div>
+
+          <div>
+            <label className="tutor-label">Select Role</label>
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              required
+              className="tutor-select"
+            >
+              <option value="">-- Select --</option>
+              <option value="Tutor">Tutor</option>
+              <option value="Lab Assistant">Lab Assistant</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="tutor-label">Select Course</label>
+            <select
+              name="course"
+              value={formData.course}
+              onChange={handleChange}
+              required
+              className="tutor-select"
+            >
+              <option value="">-- Select Course --</option>
+              {courses.map((course) => (
+                <option key={course.code} value={course.code}>
+                  {course.code} - {course.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="tutor-label">Previous Roles</label>
+            <input
+              type="text"
+              name="previousRoles"
+              value={formData.previousRoles}
+              onChange={handleChange}
+              className="tutor-input"
+            />
+          </div>
+
+          <div>
+            <label className="tutor-label">Availability</label>
+            <select
+              name="availability"
+              value={formData.availability}
+              onChange={handleChange}
+              required
+              className="tutor-select"
+            >
+              <option value="">-- Select --</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Full-time">Full-time</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="tutor-label">Skills</label>
+            <input
+              type="text"
+              name="skills"
+              value={formData.skills}
+              onChange={handleChange}
+              className="tutor-input"
+              required
+            />
+          </div>
+          
+          <div>
+            <label className="tutor-label">Academic Credentials</label>
+            <input
+              type="text"
+              name="credentials"
+              value={formData.credentials}
+              onChange={handleChange}
+              className="tutor-input"
+              required
+            />
+          </div>
+
+          <button type="submit" className="tutor-button">
+            Submit Application
+          </button>
+        </form>
+      </main>
+
+      <Footer />
     </div>
   );
 };
 
-export default TutorApplicationForm;
-
+export default TutorPage;
