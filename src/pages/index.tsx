@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
@@ -6,14 +6,6 @@ import Link from 'next/link';
 import '../styles/globals.css'; // Importing the separate CSS file
 
 const Home = () => {
-  const [applicants, setApplicants] = useState<any[]>([]);
-
-  useEffect(() => {
-    // Load applicants from localStorage
-    const storedApplicants = JSON.parse(localStorage.getItem('applicants') || '[]');
-    setApplicants(storedApplicants);
-  }, []);
-
   return (
     <div className="homepage-container">
       <Header />
@@ -46,26 +38,6 @@ const Home = () => {
                 <button className="info-box-button">View applicants</button>
               </Link>
             </div>
-          </div>
-        </section>
-
-        {/* Display Applicants for Lecturer's View */}
-        <section className="applicants-section">
-          <h3 className="applicants-title">Applicants</h3>
-          <div className="applicants-list">
-            {applicants.length === 0 ? (
-              <p className="no-applicants-message">No applicants found. Please encourage applicants to sign up!</p>
-            ) : (
-              <ul className="applicant-list">
-                {applicants.map((applicant, index) => (
-                  <li key={index} className="applicant-item">
-                    <h4 className="applicant-name">{applicant.name}</h4>
-                    <p className="applicant-qualifications">{applicant.qualifications}</p>
-                    <p className="applicant-subjects">{applicant.subjects.join(', ')}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         </section>
       </main>
