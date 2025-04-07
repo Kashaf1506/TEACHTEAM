@@ -349,3 +349,28 @@ body {
   margin-bottom: 0.5rem;
   font-weight: 600;
 }
+
+/* Flex layout to put image and boxes side-by-side */
+.homepage-hero-section {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 40px;
+  margin-top: 2rem;
+}
+
+/* Use this to adjust spacing around the image */
+.image-wrapper {
+  flex: 1 1 700px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Use this to stack boxes vertically next to image */
+.info-boxes-side {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
