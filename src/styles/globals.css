@@ -73,6 +73,22 @@ body {
   color: #a69677;
 }
 
+.signout-button {
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  align-items:right;
+  
+}
+
+.signout-button:hover {
+  color: #a69677;
+}
+
+.navbar-list li:last-child {
+  margin-left: auto; /* Push the Sign out buton to the right */
+}
+
 /* Form styles */
 .signin-container,
 .signup-container,
