@@ -15,7 +15,7 @@ const Home: React.FC = () => {
         <section>
           <h2 className="homepage-section-header">Welcome to TeachTeam!</h2>
 
-          {/* 👇 Flex container for image + boxes side by side */}
+          {/*  Flex container for image + boxes side by side */}
           <div className="homepage-hero-section">
             <div className="image-wrapper">
               <Image
