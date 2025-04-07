@@ -34,7 +34,7 @@ const Home: React.FC = () => {
                 <p className="info-box-description">
                   Are you looking to become a tutor? Fill out the form and submit your details to apply.
                 </p>
-                <Link href="/sign-up">
+                <Link href="/tutor-application">
                   <button className="info-box-button">Sign up as an applicant</button>
                 </Link>
               </div>
