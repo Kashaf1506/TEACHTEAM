@@ -424,3 +424,45 @@ body {
   gap: 20px;
 }
 
+/* Smaller Sign Up Button */
+.sign-up-button2 {
+  padding: 10px 10px;
+  font-size: 12px; /* Smaller font size */
+  background-color:#a69677;
+  color: white; /* White text color */
+  border-radius: 3px; /* Rounded corners */
+  transition: background-color 0.3s ease, transform 0.3s ease;
+  margin-top: 10px; /* Space between the button and form */
+  margin-left:90px;
+}
+
+.sign-up-button2:hover {
+  background-color: #6a561a; /* Darker blue on hover */
+  transform: scale(1.1); /* Slight shrink on hover */
+}
+
+
+.signup-message {
+  color: red; /* Red text color for error */
+  font-size: 14px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.sign-in-button2 {
+  padding: 10px 10px;
+  font-size: 12px; /* Smaller font size */
+  background-color:#a69677;
+  color: white; /* White text color */
+  border-radius: 3px; /* Rounded corners */
+  transition: background-color 0.3s ease, transform 0.3s ease;
+  margin-top: 20px;
+  margin-left:90px;
+}
+
+.sign-in-button2:hover {
+  background-color: #6a561a; /* Darker blue on hover */
+  transform: scale(1.1); /* Slight shrink on hover */
+}
+
+

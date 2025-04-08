@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useLocalStorage } from '../utils/useLocalStorage';
 import Header from '../components/Header';
-import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useRouter } from 'next/router';
 
@@ -20,6 +19,7 @@ const SignInForm: React.FC = () => {
     if (user) {
       setMessage('Login successful!');
       setIsModalOpen(true); // Open the modal
+      localStorage.setItem('isLoggedIn', 'true'); // Set the logged-in status in localStorage
     } else {
       setMessage('Invalid credentials');
     }
@@ -33,7 +33,6 @@ const SignInForm: React.FC = () => {
   return (
     <div>
       <Header />
-      <Navbar />
       <div className="signin-container">
         <h2 className="signin-heading">Sign In</h2>
         <form onSubmit={handleSubmit} className="signin-form">
@@ -64,6 +63,11 @@ const SignInForm: React.FC = () => {
         <p className={`signin-message ${message === 'Login successful!' ? 'success' : 'error'}`}>
           {message}
         </p>
+
+        {/* Smaller Sign Up Button */}
+        <button className="sign-up-button2" onClick={() => router.push('/sign-up')}>
+          Don't have an account? Sign Up
+        </button>
       </div>
       <Footer />
 

@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import Header from '../components/Header'; // Import Header
-import Navbar from '../components/Navbar'; // Import Navbar
-import Footer from '../components/Footer'; // Import Footer
+import { useRouter } from 'next/router';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
 
 const SignUpForm: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const router = useRouter();
 
   // ✅ Add this password strength check
   const isPasswordStrong = (pwd: string): boolean => {
@@ -55,15 +56,17 @@ const SignUpForm: React.FC = () => {
     }
   };
 
+  // Redirect to login page if the user already exists
+  const handleLoginRedirect = () => {
+    router.push('/sign-in');
+  };
+
   return (
     <div>
       {/* Header */}
       <Header />
 
-      {/* Navbar */}
-      <Navbar />
-
-      {/* Main Content */}
+      {/* Main Content - Sign Up Form */}
       <div className="signup-container">
         <h2 className="signup-heading">Sign Up</h2>
         <form onSubmit={handleSubmit} className="signup-form">
@@ -92,6 +95,11 @@ const SignUpForm: React.FC = () => {
           </button>
         </form>
         {message && <p className="signup-message">{message}</p>}
+
+        {/* Small redirect button for existing users */}
+        <button onClick={handleLoginRedirect} className="sign-in-button2">
+          Already have an account? Log in here!
+        </button>
       </div>
 
       {/* Footer */}

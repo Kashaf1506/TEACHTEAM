@@ -1,4 +1,5 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
@@ -6,6 +7,22 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 const Home: React.FC = () => {
+  const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    setIsLoggedIn(loggedIn);
+
+    if (!loggedIn) {
+      router.push('/sign-in');
+    }
+  }, [router]);
+
+  if (!isLoggedIn) {
+    return null; // You can add a loading spinner or a redirect message here
+  }
+
   return (
     <div className="homepage-container">
       <Header />
@@ -15,7 +32,7 @@ const Home: React.FC = () => {
         <section>
           <h2 className="homepage-section-header">Welcome to TeachTeam!</h2>
 
-          {/*  Flex container for image + boxes side by side */}
+          {/* Flex container for image + boxes side by side */}
           <div className="homepage-hero-section">
             <div className="image-wrapper">
               <Image
@@ -59,3 +76,4 @@ const Home: React.FC = () => {
 };
 
 export default Home;
+
