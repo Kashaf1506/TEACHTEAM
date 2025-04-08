@@ -7,6 +7,7 @@ const SignUpForm: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false); // State to manage modal visibility
   const router = useRouter();
 
   // ✅ Add this password strength check
@@ -51,6 +52,7 @@ const SignUpForm: React.FC = () => {
       localStorage.setItem('users', JSON.stringify(updatedUsers));
 
       setMessage('Sign up successful!');
+      setIsModalOpen(true); // Show the modal after successful sign-up
     } else {
       setMessage('Please enter both email and password.');
     }
@@ -59,6 +61,12 @@ const SignUpForm: React.FC = () => {
   // Redirect to login page if the user already exists
   const handleLoginRedirect = () => {
     router.push('/sign-in');
+  };
+
+  // Handle navigation when modal button is clicked
+  const handleNavigation = (path: string) => {
+    router.push(path);
+    setIsModalOpen(false); // Close the modal after navigation
   };
 
   return (
@@ -101,6 +109,24 @@ const SignUpForm: React.FC = () => {
           Already have an account? Log in here!
         </button>
       </div>
+
+      {/* Modal for post-signup actions */}
+      {isModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>Welcome!</h2>
+            <p>Would you like to become a tutor or view applicants?</p>
+            <div className="modal-buttons">
+              <button onClick={() => handleNavigation('/tutor-application')} className="modal-button blue">
+                Become a Tutor!
+              </button>
+              <button onClick={() => handleNavigation('/tutor-page')} className="modal-button gray">
+                View Applicants
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <Footer />
