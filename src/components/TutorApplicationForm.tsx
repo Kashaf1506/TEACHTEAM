@@ -3,8 +3,18 @@ import Header from '../components/Header';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
-const TutorPage: React.FC = () => {
-  const [formData, setFormData] = useState({
+type TutorFormData = {
+  name: string;
+  role: string;
+  course: string;
+  previousRoles: string;
+  availability: string;
+  skills: string;
+  credentials: string;
+};
+
+const TutorApplication: React.FC = () => {
+  const [formData, setFormData] = useState<TutorFormData>({
     name: '',
     role: '',
     course: '',
@@ -20,9 +30,11 @@ const TutorPage: React.FC = () => {
     { code: 'COSC3456', name: 'Machine Learning' },
   ];
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData((prevData) => ({ ...prevData, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -30,11 +42,8 @@ const TutorPage: React.FC = () => {
 
     const existing = JSON.parse(localStorage.getItem('tutorApplicationList') || '[]');
     const updated = [...existing, formData];
-
     localStorage.setItem('tutorApplicationList', JSON.stringify(updated));
-
-    // Redirect using plain JS
-    window.location.href = '/tutor-page';
+    window.location.href = '/TutorsList'; // simple redirect
   };
 
   return (
@@ -52,8 +61,8 @@ const TutorPage: React.FC = () => {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              required
               className="tutor-input"
+              required
             />
           </div>
 
@@ -63,8 +72,8 @@ const TutorPage: React.FC = () => {
               name="role"
               value={formData.role}
               onChange={handleChange}
-              required
               className="tutor-select"
+              required
             >
               <option value="">-- Select --</option>
               <option value="Tutor">Tutor</option>
@@ -78,8 +87,8 @@ const TutorPage: React.FC = () => {
               name="course"
               value={formData.course}
               onChange={handleChange}
-              required
               className="tutor-select"
+              required
             >
               <option value="">-- Select Course --</option>
               {courses.map((course) => (
@@ -107,8 +116,8 @@ const TutorPage: React.FC = () => {
               name="availability"
               value={formData.availability}
               onChange={handleChange}
-              required
               className="tutor-select"
+              required
             >
               <option value="">-- Select --</option>
               <option value="Part-time">Part-time</option>
@@ -151,4 +160,4 @@ const TutorPage: React.FC = () => {
   );
 };
 
-export default TutorPage;
+export default TutorApplication;

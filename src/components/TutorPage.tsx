@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import '../styles/globals.css';
 
 type SearchFields = {
   name: string;
@@ -75,70 +76,103 @@ const TutorsList: React.FC = () => {
       }));
 
     console.log('Selected Applicants:', selected);
-    alert('Selection submitted!');
+    alert('Selection submitted.');
   };
+
+  const selectedCandidates = filteredApps.filter(app => selections[app.name]);
 
   return (
     <div>
       <Header />
       <Navbar />
-      <main className="tutor-container">
-        <h2 className="tutor-header">All Tutor Applicants</h2>
+      <div className="tutor-page-layout">
+        <main className="tutor-main">
+          <h2 className="tutor-header">Tutor Applicants</h2>
 
-        <div className="filter-section">
-          <input name="name" placeholder="Search by Name" onChange={handleInputChange} className="tutor-input" />
-          <input name="course" placeholder="Search by Course" onChange={handleInputChange} className="tutor-input" />
-          <input name="availability" placeholder="Search by Availability" onChange={handleInputChange} className="tutor-input" />
-          <input name="skills" placeholder="Search by Skills" onChange={handleInputChange} className="tutor-input" />
-          <select onChange={handleSortChange} className="tutor-select">
-            <option value="">Sort by</option>
-            <option value="course">Course</option>
-            <option value="availability">Availability</option>
-          </select>
-        </div>
+          <div className="filter-section professional-filter">
+            <h4 className="filter-heading">Search and Sort Applicants</h4>
+            <div className="filter-grid">
+              <input name="name" placeholder="Search by Name" onChange={handleInputChange} className="tutor-input" />
+              <input name="course" placeholder="Search by Course" onChange={handleInputChange} className="tutor-input" />
+              <input name="availability" placeholder="Search by Availability" onChange={handleInputChange} className="tutor-input" />
+              <input name="skills" placeholder="Search by Skills" onChange={handleInputChange} className="tutor-input" />
+              <select onChange={handleSortChange} className="tutor-select">
+                <option value="">Sort by</option>
+                <option value="course">Course</option>
+                <option value="availability">Availability</option>
+              </select>
+            </div>
+          </div>
 
-        <form onSubmit={handleSubmit}>
-          {filteredApps.length === 0 ? (
-            <p>No applications found.</p>
+          <form onSubmit={handleSubmit}>
+            {filteredApps.length === 0 ? (
+              <p>No applications found.</p>
+            ) : (
+              filteredApps.map((app, idx) => (
+                <div key={idx} className="applicant-item">
+                  <h4 className="applicant-name">{app.name}</h4>
+                  <div className="applicant-details">
+                    <p><strong>Course:</strong> {app.course}</p>
+                    <p><strong>Availability:</strong> {app.availability}</p>
+                    <p><strong>Skills:</strong> {app.skills}</p>
+                    <p><strong>Academic Credentials:</strong> {app.credentials}</p>
+                  </div>
+
+                  <div className="form-group">
+                    <label className="tutor-label">Rank</label>
+                    <input
+                      type="number"
+                      className="tutor-input"
+                      value={rankings[app.name] || ''}
+                      onChange={(e) => handleRankChange(app.name, e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="tutor-label">Comment</label>
+                    <input
+                      type="text"
+                      className="tutor-input"
+                      value={comments[app.name] || ''}
+                      onChange={(e) => handleCommentChange(app.name, e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="tutor-label">
+                      <input
+                        type="checkbox"
+                        checked={selections[app.name] || false}
+                        onChange={(e) => handleSelectionChange(app.name, e.target.checked)}
+                      /> Select Candidate
+                    </label>
+                  </div>
+                </div>
+              ))
+            )}
+            <button type="submit" className="tutor-button mt-4">Submit Selections</button>
+          </form>
+        </main>
+
+        <aside className="tutor-sidebar-right">
+          <h3>Selected Candidates</h3>
+          {selectedCandidates.length === 0 ? (
+            <p>No candidates selected.</p>
           ) : (
-            filteredApps.map((app, idx) => (
-              <div key={idx} className="applicant-item">
-                <p className="applicant-name">👤 {app.name}</p>
-                <p className="applicant-qualifications">📚 {app.credentials}</p>
-                <p className="applicant-subjects">🛠️ {app.skills}</p>
-                <p>📘 Course: {app.course}</p>
-                <p>🕒 Availability: {app.availability}</p>
-
-                <label className="tutor-label">⬆️ Rank</label>
-                <input
-                  type="number"
-                  className="tutor-input"
-                  value={rankings[app.name] || ''}
-                  onChange={(e) => handleRankChange(app.name, e.target.value)}
-                />
-
-                <label className="tutor-label">📝 Comment</label>
-                <input
-                  type="text"
-                  className="tutor-input"
-                  value={comments[app.name] || ''}
-                  onChange={(e) => handleCommentChange(app.name, e.target.value)}
-                />
-
-                <label className="tutor-label">
-                  <input
-                    type="checkbox"
-                    checked={selections[app.name] || false}
-                    onChange={(e) => handleSelectionChange(app.name, e.target.checked)}
-                  />{' '}
-                  Select Candidate
-                </label>
-              </div>
-            ))
+            <div className="selected-cards">
+              {selectedCandidates.map((app, idx) => (
+                <div key={idx} className="selected-card">
+                  <h4 className="candidate-name">{app.name}</h4>
+                  <p><strong>Course:</strong> {app.course}</p>
+                  <p><strong>Availability:</strong> {app.availability}</p>
+                  <p><strong>Skills:</strong> {app.skills}</p>
+                  <p><strong>Academic Credentials:</strong> {app.credentials}</p>
+                </div>
+              ))}
+            </div>
           )}
-          <button type="submit" className="tutor-button mt-4">Submit Selections</button>
-        </form>
-      </main>
+        </aside>
+      </div>
       <Footer />
     </div>
   );

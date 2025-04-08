@@ -465,4 +465,149 @@ body {
   transform: scale(1.1); /* Slight shrink on hover */
 }
 
+/* Page Layout */
+.tutor-page-layout {
+  display: flex;
+  flex-direction: row;
+  gap: 2rem;
+  padding: 2rem;
+}
 
+.tutor-main {
+  flex: 3;
+}
+
+.tutor-sidebar-right {
+  flex: 1;
+  background-color: #f9f9f9;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border-left: 4px solid #6a561a;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+.tutor-sidebar-right h3 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+/* Header */
+.tutor-header {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 2rem;
+}
+
+/* Filter Section */
+.professional-filter {
+  background: #ffefce;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  margin-bottom: 2rem;
+  border-left: 5px solid #6a561a;
+}
+
+.filter-heading {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: #6a561a;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+/* Form Inputs */
+.tutor-input,
+.tutor-select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 1rem;
+  background-color: white;
+}
+
+.tutor-input:focus,
+.tutor-select:focus {
+  border-color: #8b7344;
+  outline: none;
+}
+
+/* Button */
+.tutor-button {
+  padding: 0.75rem 1rem;
+  background-color: #6a561a;
+  color: white;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  margin-top: 1.5rem;
+  cursor: pointer;
+  width: 100%;
+}
+
+.tutor-button:hover {
+  background-color: #574511;
+}
+
+/* Card Styles */
+.applicant-item,
+.selected-card {
+  background-color: #a69677;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  font-size: 1.1rem;
+  line-height: 1.75;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.applicant-item:hover,
+.selected-card:hover {
+  transform: translateY(-3px);
+}
+
+/* Selected State Override */
+.selected-card.selected {
+  background-color: #6a561a;
+}
+
+/* Inside Card Titles */
+.applicant-name,
+.candidate-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #ffffff;
+}
+
+/* Inside Card Details */
+.applicant-item p,
+.selected-card p {
+  margin: 0.6rem 0;
+  font-size: 1.05rem;
+}
+
+/* Label and Field Block */
+.form-group {
+  margin-top: 1rem;
+}
+
+/* Selected Candidates Container */
+.selected-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
