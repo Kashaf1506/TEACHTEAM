@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import TutorApplicationForm from '../components/TutorApplicationForm'; // Import the form
 import Header from '../components/Header';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -29,8 +28,13 @@ const TutorPage: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    localStorage.setItem('tutorApplication', JSON.stringify(formData));
-    alert('Application submitted!');
+    const existing = JSON.parse(localStorage.getItem('tutorApplicationList') || '[]');
+    const updated = [...existing, formData];
+
+    localStorage.setItem('tutorApplicationList', JSON.stringify(updated));
+
+    // Redirect using plain JS
+    window.location.href = '/tutor-page';
   };
 
   return (
@@ -39,7 +43,7 @@ const TutorPage: React.FC = () => {
       <Navbar />
 
       <main className="tutor-container">
-        <h2 className="tutor-header">Apply for Tutor/Lab Assistant Role</h2>
+        <h2 className="tutor-header">Tutor Application</h2>
         <form onSubmit={handleSubmit}>
           <div>
             <label className="tutor-label">Full Name</label>
@@ -123,7 +127,7 @@ const TutorPage: React.FC = () => {
               required
             />
           </div>
-          
+
           <div>
             <label className="tutor-label">Academic Credentials</label>
             <input
