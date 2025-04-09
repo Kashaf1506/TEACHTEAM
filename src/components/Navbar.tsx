@@ -8,8 +8,8 @@ const Navbar: React.FC = () => {
         <li><Link href="/">Home</Link></li>
         
         {/* Links visible for all users */}
-        <li><Link href="/sign-in">Sign In</Link></li>
-        <li><Link href="/sign-up">Sign Up</Link></li>
+        {/* <li><Link href="/sign-in">Sign In</Link></li>
+        <li><Link href="/sign-up">Sign Up</Link></li> (since they can just click log out)*/}
         
         {/* Links visible when logged in */}
         <li><Link href="/tutor-application">Become a Tutor!</Link></li>
