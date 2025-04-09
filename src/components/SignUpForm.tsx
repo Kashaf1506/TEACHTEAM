@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -7,76 +7,47 @@ const SignUpForm: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false); // State to manage modal visibility
   const router = useRouter();
 
-  // ✅ Add this password strength check
+  // Dummy user data setup
+  useEffect(() => {
+    const dummyUsers = [{ email: 'test@example.com', password: 'Test@1234' }];
+    const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
+
+    if (existingUsers.length === 0) {
+      localStorage.setItem('users', JSON.stringify(dummyUsers));
+    }
+  }, []);
+
+  // Password validation (used in sign-in for now)
   const isPasswordStrong = (pwd: string): boolean => {
     const lengthCheck = pwd.length >= 8;
     const upperCheck = /[A-Z]/.test(pwd);
     const lowerCheck = /[a-z]/.test(pwd);
     const numberCheck = /[0-9]/.test(pwd);
     const specialCheck = /[!@#$%^&*(),.?":{}|<>]/.test(pwd);
-
     return lengthCheck && upperCheck && lowerCheck && numberCheck && specialCheck;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (email && password) {
-      // ✅ Password validation inserted here
-      if (!isPasswordStrong(password)) {
-        setMessage(
-          'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.'
-        );
-        return;
-      }
-
-      // Retrieve existing users from localStorage
-      const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
-      
-      if (!Array.isArray(existingUsers)) {
-        localStorage.setItem('users', JSON.stringify([]));
-      }
-      
-      // Check if the email is already registered
-      if (existingUsers.some((user: any) => user.email === email)) {
-        setMessage('User already exists!');
-        return;
-      }
-
-      // Add new user
-      const newUser = { email, password };
-      const updatedUsers = [...existingUsers, newUser];
-      localStorage.setItem('users', JSON.stringify(updatedUsers));
-
-      setMessage('Sign up successful!');
-      setIsModalOpen(true); // Show the modal after successful sign-up
-    } else {
-      setMessage('Please enter both email and password.');
-    }
+    // TODO
+    setMessage('Not functional yet');
   };
 
-  // Redirect to login page if the user already exists
   const handleLoginRedirect = () => {
     router.push('/sign-in');
   };
 
-  // Handle navigation when modal button is clicked
-  const handleNavigation = (path: string) => {
-    router.push(path);
-    setIsModalOpen(false); // Close the modal after navigation
-  };
-
   return (
     <div>
-      {/* Header */}
       <Header />
 
-      {/* Main Content - Sign Up Form */}
       <div className="signup-container">
         <h2 className="signup-heading">Sign Up</h2>
+
+        {/* Sign-up logic is not implemented*/}
         <form onSubmit={handleSubmit} className="signup-form">
           <div>
             <label className="signup-label">Email</label>
@@ -102,15 +73,17 @@ const SignUpForm: React.FC = () => {
             Sign Up
           </button>
         </form>
+
         {message && <p className="signup-message">{message}</p>}
 
-        {/* Small redirect button for existing users */}
         <button onClick={handleLoginRedirect} className="sign-in-button2">
           Already have an account? Log in here!
         </button>
       </div>
 
-      {/* Modal for post-signup actions */}
+      {/* 
+      TODO:
+
       {isModalOpen && (
         <div className="modal-overlay">
           <div className="modal-content">
@@ -127,8 +100,8 @@ const SignUpForm: React.FC = () => {
           </div>
         </div>
       )}
+      */}
 
-      {/* Footer */}
       <Footer />
     </div>
   );
