@@ -329,12 +329,12 @@ body {
 }
 
 .modal-button.blue {
-  background-color: #3498db;
+  background-color: #574511;
   color: white;
 }
 
 .modal-button.gray {
-  background-color: #ccc;
+  background-color: #6a561a;
   color: black;
 }
 
@@ -409,14 +409,14 @@ body {
   margin-top: 2rem;
 }
 
-/* Use this to adjust spacing around the image */
+/* adjust spacing around the image */
 .image-wrapper {
   flex: 1 1 700px;
   display: flex;
   justify-content: center;
 }
 
-/* Use this to stack boxes vertically next to image */
+/* to stack boxes vertically next to image */
 .info-boxes-side {
   flex: 1 1 320px;
   display: flex;
@@ -427,17 +427,17 @@ body {
 /* Smaller Sign Up Button */
 .sign-up-button2 {
   padding: 10px 10px;
-  font-size: 12px; /* Smaller font size */
+  font-size: 12px; 
   background-color:#a69677;
-  color: white; /* White text color */
-  border-radius: 3px; /* Rounded corners */
+  color: white; 
+  border-radius: 3px; 
   transition: background-color 0.3s ease, transform 0.3s ease;
   margin-top: 10px; /* Space between the button and form */
   margin-left:90px;
 }
 
 .sign-up-button2:hover {
-  background-color: #6a561a; /* Darker blue on hover */
+  background-color: #6a561a; 
   transform: scale(1.1); /* Slight shrink on hover */
 }
 
@@ -454,14 +454,14 @@ body {
   font-size: 12px; /* Smaller font size */
   background-color:#a69677;
   color: white; /* White text color */
-  border-radius: 3px; /* Rounded corners */
+  border-radius: 3px; 
   transition: background-color 0.3s ease, transform 0.3s ease;
   margin-top: 20px;
   margin-left:90px;
 }
 
 .sign-in-button2:hover {
-  background-color: #6a561a; /* Darker blue on hover */
+  background-color: #6a561a; 
   transform: scale(1.1); /* Slight shrink on hover */
 }
 
