@@ -13,6 +13,7 @@ pnpm dev
 # or
 bun dev
 ```
+Info to sign-in to the page: {"email":"Janedoe21@gmail.com","password":"Doe@12345"}
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
