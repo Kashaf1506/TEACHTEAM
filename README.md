@@ -1,6 +1,10 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
 
 ## Getting Started
+# TeahTeam
+
+This is a Tutor Management System that allows users to sign in, and manage tutor applications. The system includes functionality for logging in, viewing applicants as well as sorting through them, and applying to become a tutor.
+
 
 First, run the development server:
 
@@ -13,6 +17,14 @@ pnpm dev
 # or
 bun dev
 ```
+
+## Usage
+Once the application is running, you can:
+<!-- - **Sign Up**: Create a new account with your email and password.(out of scope for now)-->
+- **Sign In**: Log in with the credentials given below.
+- **Apply to Become a Tutor**: Once logged in, apply to become a tutor or view the applicants.
+- **Sign Out**: Log out of your account.
+
 Info to sign-in to the page: {"email":"Janedoe21@gmail.com","password":"Doe@12345"}
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
