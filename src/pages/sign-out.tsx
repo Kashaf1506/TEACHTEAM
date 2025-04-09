@@ -10,11 +10,11 @@ const SignOut: React.FC = () => {
   useEffect(() => {
     // Simulate some delay for the "signing out" process
     const timer = setTimeout(() => {
-      setIsLoggedIn(false); // Clear the login state
-      router.push('/sign-in'); // Redirect to sign-in page
+      setIsLoggedIn(false); 
+      router.push('/sign-in'); 
     }, 2000); // 2 seconds delay for the sign-out process
 
-    return () => clearTimeout(timer); // Cleanup timeout on component unmount
+    return () => clearTimeout(timer); 
   }, [setIsLoggedIn, router]);
 
   return (
