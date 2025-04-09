@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
 
 const SignUpForm: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -42,44 +41,77 @@ const SignUpForm: React.FC = () => {
 
   return (
     <div>
-      <Header />
+      <div style={{ display: 'flex', height: '100vh' }}>
+        {/* Left Side Image */}
+        <div
+          style={{
+            flex: 1,
+            backgroundImage: "url('/digby-cheung-C0mRoL82zV0-unsplash.jpg')",
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
 
-      <div className="signup-container">
-        <h2 className="signup-heading">Sign Up</h2>
-
-        {/* Sign-up logic is not implemented*/}
-        <form onSubmit={handleSubmit} className="signup-form">
-          <div>
-            <label className="signup-label">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="signup-input"
-              required
-            />
+        {/* Right Side Sign-up Form with Header */}
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '2rem',
+            position: 'relative',
+          }}
+        >
+          {/* Smaller Header */}
+          <div style={{ marginBottom: '1rem' }}>
+            <Header />
           </div>
-          <div>
-            <label className="signup-label">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="signup-input"
-              required
-            />
+
+          <div className="signup-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <h2 className="signup-heading">Sign Up</h2>
+
+            {/* Sign-up logic is not implemented*/}
+            <form onSubmit={handleSubmit} className="signup-form">
+              <div>
+                <label className="signup-label">Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="signup-input"
+                  required
+                />
+              </div>
+              <div>
+                <label className="signup-label">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="signup-input"
+                  required
+                />
+              </div>
+              <button type="submit" className="signup-button">
+                Sign Up
+              </button>
+            </form>
+
+            {message && <p className="signup-message">{message}</p>}
+
+            <button onClick={handleLoginRedirect} className="sign-in-button2">
+              Already have an account? Log in here!
+            </button>
           </div>
-          <button type="submit" className="signup-button">
-            Sign Up
-          </button>
-        </form>
-
-        {message && <p className="signup-message">{message}</p>}
-
-        <button onClick={handleLoginRedirect} className="sign-in-button2">
-          Already have an account? Log in here!
-        </button>
+        </div>
       </div>
+
+    </div>
+  );
+};
+
+export default SignUpForm;
+
 
       {/* 
       TODO:
@@ -101,10 +133,3 @@ const SignUpForm: React.FC = () => {
         </div>
       )}
       */}
-
-      <Footer />
-    </div>
-  );
-};
-
-export default SignUpForm;

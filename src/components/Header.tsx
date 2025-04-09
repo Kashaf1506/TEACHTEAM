@@ -3,7 +3,7 @@ import React from 'react';
 const Header: React.FC = () => {
   return (
     <header className="header">
-      <h1 className="header-title">TEACHTEAM (A Tutoring Management System) </h1>
+      <h1 className="header-title">TEACHTEAM </h1>
     </header>
   );
 };

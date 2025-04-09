@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useLocalStorage } from '../utils/useLocalStorage';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
 import { useRouter } from 'next/router';
 
 const SignInForm: React.FC = () => {
@@ -18,8 +17,8 @@ const SignInForm: React.FC = () => {
 
     if (user) {
       setMessage('Login successful!');
-      setIsModalOpen(true); // Open the modal
-      localStorage.setItem('isLoggedIn', 'true'); // Set the logged-in status in localStorage
+      setIsModalOpen(true);
+      localStorage.setItem('isLoggedIn', 'true');
     } else {
       setMessage('Invalid credentials');
     }
@@ -32,46 +31,71 @@ const SignInForm: React.FC = () => {
 
   return (
     <div>
-      <Header />
-      <div className="signin-container">
-        <h2 className="signin-heading">Sign In</h2>
-        <form onSubmit={handleSubmit} className="signin-form">
-          <div>
-            <label className="signin-label">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="signin-input"
-              required
-            />
-          </div>
-          <div>
-            <label className="signin-label">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="signin-input"
-              required
-            />
-          </div>
-          <button type="submit" className="signin-button">
-            Sign In
-          </button>
-        </form>
-        <p className={`signin-message ${message === 'Login successful!' ? 'success' : 'error'}`}>
-          {message}
-        </p>
+      <div style={{ display: 'flex', height: '100vh' }}>
+        {/* Left Side Image */}
+        <div
+          style={{
+            flex: 1,
+            backgroundImage: "url('/digby-cheung-C0mRoL82zV0-unsplash.jpg')",
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
 
-        {/* Smaller Sign Up Button */}
-        <button className="sign-up-button2" onClick={() => router.push('/sign-up')}>
-          Don't have an account? Sign Up
-        </button>
+        {/* Right Side Sign-in Form with Header */}
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '2rem',
+            position: 'relative',
+          }}
+        >
+          {/* Smaller Header */}
+          <div style={{ marginBottom: '1rem' }}>
+            <Header />
+          </div>
+
+          <div className="signin-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <h2 className="signin-heading">Sign In</h2>
+            <form onSubmit={handleSubmit} className="signin-form">
+              <div>
+                <label className="signin-label">Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="signin-input"
+                  required
+                />
+              </div>
+              <div>
+                <label className="signin-label">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="signin-input"
+                  required
+                />
+              </div>
+              <button type="submit" className="signin-button">
+                Sign In
+              </button>
+            </form>
+            <p className={`signin-message ${message === 'Login successful!' ? 'success' : 'error'}`}>
+              {message}
+            </p>
+
+            <button className="sign-up-button2" onClick={() => router.push('/sign-up')}>
+              Don't have an account? Sign Up
+            </button>
+          </div>
+        </div>
       </div>
-      <Footer />
 
-      {/* Basic Modal */}
+      {/* Modal */}
       {isModalOpen && (
         <div className="modal-overlay">
           <div className="modal-content">
@@ -88,8 +112,11 @@ const SignInForm: React.FC = () => {
           </div>
         </div>
       )}
+
+    
     </div>
   );
 };
 
 export default SignInForm;
+

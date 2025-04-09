@@ -334,8 +334,8 @@ body {
 }
 
 .modal-button.gray {
-  background-color: #6a561a;
-  color: black;
+  background-color:#a69677;
+  color: white;
 }
 
 .modal-button:hover {
@@ -433,7 +433,7 @@ body {
   border-radius: 3px; 
   transition: background-color 0.3s ease, transform 0.3s ease;
   margin-top: 10px; /* Space between the button and form */
-  margin-left:90px;
+  margin-left:10px;
 }
 
 .sign-up-button2:hover {
@@ -457,7 +457,7 @@ body {
   border-radius: 3px; 
   transition: background-color 0.3s ease, transform 0.3s ease;
   margin-top: 20px;
-  margin-left:90px;
+  margin-left:10px;
 }
 
 .sign-in-button2:hover {
