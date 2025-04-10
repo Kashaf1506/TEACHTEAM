@@ -8,7 +8,7 @@ const SignInForm: React.FC = () => {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [storedUsers, setStoredUsers] = useLocalStorage('users', []);
+  const [storedUsers, setStoredUsers] = useLocalStorage<{ email: string; password: string }[]>('users', []);
   const router = useRouter();
 
   // Preload default user if no users exist
