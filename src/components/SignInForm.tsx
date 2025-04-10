@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocalStorage } from '../utils/useLocalStorage';
 import Header from '../components/Header';
 import { useRouter } from 'next/router';
@@ -8,12 +8,27 @@ const SignInForm: React.FC = () => {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [storedUsers] = useLocalStorage('users', []);
+  const [storedUsers, setStoredUsers] = useLocalStorage('users', []);
   const router = useRouter();
+
+  // Preload default user if no users exist
+  useEffect(() => {
+    if (!storedUsers || storedUsers.length === 0) {
+      const defaultUser = [
+        {
+          email: 'Janedoe21@gmail.com',
+          password: 'Doe@12345',
+        },
+      ];
+      setStoredUsers(defaultUser);
+    }
+  }, [storedUsers, setStoredUsers]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const user = storedUsers.find((u: any) => u.email === email && u.password === password);
+    const user = storedUsers.find(
+      (u: any) => u.email === email && u.password === password
+    );
 
     if (user) {
       setMessage('Login successful!');
@@ -57,7 +72,15 @@ const SignInForm: React.FC = () => {
             <Header />
           </div>
 
-          <div className="signin-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div
+            className="signin-container"
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+            }}
+          >
             <h2 className="signin-heading">Sign In</h2>
             <form onSubmit={handleSubmit} className="signin-form">
               <div>
@@ -84,11 +107,18 @@ const SignInForm: React.FC = () => {
                 Sign In
               </button>
             </form>
-            <p className={`signin-message ${message === 'Login successful!' ? 'success' : 'error'}`}>
+            <p
+              className={`signin-message ${
+                message === 'Login successful!' ? 'success' : 'error'
+              }`}
+            >
               {message}
             </p>
 
-            <button className="sign-up-button2" onClick={() => router.push('/sign-up')}>
+            <button
+              className="sign-up-button2"
+              onClick={() => router.push('/sign-up')}
+            >
               Don't have an account? Sign Up
             </button>
           </div>
@@ -102,21 +132,24 @@ const SignInForm: React.FC = () => {
             <h2>Welcome!</h2>
             <p>Would you like to become a tutor or view applicants?</p>
             <div className="modal-buttons">
-              <button onClick={() => handleNavigation('/tutor-application')} className="modal-button blue">
+              <button
+                onClick={() => handleNavigation('/tutor-application')}
+                className="modal-button blue"
+              >
                 Become a Tutor!
               </button>
-              <button onClick={() => handleNavigation('/tutor-page')} className="modal-button gray">
+              <button
+                onClick={() => handleNavigation('/tutor-page')}
+                className="modal-button gray"
+              >
                 View Applicants
               </button>
             </div>
           </div>
         </div>
       )}
-
-    
     </div>
   );
 };
 
 export default SignInForm;
-

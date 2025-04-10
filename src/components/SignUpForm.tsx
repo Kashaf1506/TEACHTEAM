@@ -62,7 +62,7 @@ const SignUpForm: React.FC = () => {
             position: 'relative',
           }}
         >
-          {/* Smaller Header */}
+          
           <div style={{ marginBottom: '1rem' }}>
             <Header />
           </div>
@@ -70,7 +70,7 @@ const SignUpForm: React.FC = () => {
           <div className="signup-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <h2 className="signup-heading">Sign Up</h2>
 
-            {/* Sign-up logic is not implemented*/}
+            {/*not implemented*/}
             <form onSubmit={handleSubmit} className="signup-form">
               <div>
                 <label className="signup-label">Email</label>
@@ -114,7 +114,7 @@ export default SignUpForm;
 
 
       {/* 
-      TODO:
+      TODO: LIKE THE SIGN IN PAGE 
 
       {isModalOpen && (
         <div className="modal-overlay">
