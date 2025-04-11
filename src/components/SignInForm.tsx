@@ -13,23 +13,18 @@ const SignInForm: React.FC = () => {
 
   // Preload default user 
   useEffect(() => {
-    const defaultUser = [
-      {
-        email: 'Janedoe21@gmail.com',
-        password: 'Doe@12345',
-      },
-    ];
-  
-    // Only set if storedUsers is empty or contains different users
-    if (
-      storedUsers.length !== 1 ||
-      storedUsers[0].email !== defaultUser[0].email ||
-      storedUsers[0].password !== defaultUser[0].password
-    ) {
+    const hasUsers = localStorage.getItem('users');
+    if (!hasUsers) {
+      const defaultUser = [
+        {
+          email: 'Janedoe21@gmail.com',
+          password: 'Doe@12345',
+        },
+      ];
       setStoredUsers(defaultUser);
     }
-  }, [storedUsers]);
-
+  }, []);
+  
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const user = storedUsers.find(
