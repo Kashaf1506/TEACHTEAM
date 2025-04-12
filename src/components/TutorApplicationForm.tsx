@@ -1,9 +1,13 @@
+// importing React stuff and Next.js router for page navigation
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
+
+// bringing in our layout components (these are custom-made)
 import Header from '../components/Header';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
+// defining the shape of our form — just a TypeScript type for clean state
 type TutorFormData = {
   name: string;
   role: string;
@@ -14,9 +18,11 @@ type TutorFormData = {
   credentials: string;
 };
 
+// main component for the tutor application page
 const TutorApplication: React.FC = () => {
-  const router = useRouter();
+  const router = useRouter(); // for redirecting after form submission
 
+  // setting up initial form state — all empty to start with
   const [formData, setFormData] = useState<TutorFormData>({
     name: '',
     role: '',
@@ -27,12 +33,14 @@ const TutorApplication: React.FC = () => {
     credentials: '',
   });
 
+  // hardcoded list of courses to choose from
   const courses = [
     { code: 'COSC1234', name: 'Full Stack Development' },
     { code: 'COSC2345', name: 'Data Structures' },
     { code: 'COSC3456', name: 'Machine Learning' },
   ];
 
+  // whenever any input changes, update the form state
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
@@ -40,8 +48,9 @@ const TutorApplication: React.FC = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // some quick validation checks before allowing submission
   const validateForm = () => {
-    const courseCodePattern = /^COSC\d{4}$/;
+    const courseCodePattern = /^COSC\d{4}$/; // making sure the course code is legit
     if (!courseCodePattern.test(formData.course)) {
       alert('Course code must match COSCxxxx format.');
       return false;
@@ -53,18 +62,21 @@ const TutorApplication: React.FC = () => {
     return true;
   };
 
+  // what happens when the form gets submitted
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validateForm()) return;
+    e.preventDefault(); // stops page from reloading
+    if (!validateForm()) return; // don't move on unless form is valid
 
+    // grab whatever’s already stored in localStorage (previous apps)
     const existing = JSON.parse(localStorage.getItem('tutorApplicationList') || '[]');
-    const updated = [...existing, formData];
-    localStorage.setItem('tutorApplicationList', JSON.stringify(updated));
+    const updated = [...existing, formData]; // add new form data to that list
+    localStorage.setItem('tutorApplicationList', JSON.stringify(updated)); // save back to localStorage
 
     alert('Application submitted successfully!');
-    router.push('/tutor-page');
+    router.push('/tutor-page'); // redirect to the tutor list page or success page
   };
 
+  // what we actually render on screen
   return (
     <div>
       <Header />
@@ -73,14 +85,14 @@ const TutorApplication: React.FC = () => {
         <h2 className="tutor-title">Tutor Application</h2>
 
         <div className="tutor-flex-layout">
-          {/* Left image */}
+          {/* left-side image next to the form */}
           <img
             src="/tutor1image.jpg"
             alt="Mentor assisting student"
             className="tutor-side-image"
           />
 
-          {/* Form */}
+          {/* the actual form, with labels + inputs for each piece of info */}
           <form onSubmit={handleSubmit} className="tutor-form">
             <label className="tutor-label">Full Name</label>
             <input
@@ -168,7 +180,7 @@ const TutorApplication: React.FC = () => {
             </button>
           </form>
 
-          {/* Right image */}
+          {/* right-side image next to the form */}
           <img
             src="/tutor2image.jpg"
             alt="Group of students"
