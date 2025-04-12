@@ -1,16 +1,10 @@
-// React stuff – importing hooks and custom components
 import React, { useEffect, useState } from 'react';
-
-// Basic layout components (header/navbar/footer) to make it look clean
 import Header from '../components/Header';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import '../styles/globals.css';
 
-// Recharts pie chart stuff – for showing selected vs unselected in a cool way
-import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-
-// This type defines the search filters the user can type in which basically lets us filter by name, course, etc.
+// This defines the shape of the search filters users can type in
 type SearchFields = {
   name: string;
   course: string;
@@ -18,30 +12,35 @@ type SearchFields = {
   skills: string;
 };
 
-// Darker tan/beige tones for a more grounded, natural pie chart look
-const COLORS = ['#D2B48C', '#C3A384', '#A67B5B', '#8B7355', '#A0522D', '#CD853F', '#BC8F8F', '#966F33'];
-
 const TutorsList: React.FC = () => {
-  // This holds all the applications – including default + saved ones
+  // Holds all tutor applications (default + saved ones)
   const [applications, setApplications] = useState<any[]>([]);
 
-  // This is the list we actually display, which gets filtered
+  // This is the list we show on the screen — it updates when filters are used
   const [filteredApps, setFilteredApps] = useState<any[]>([]);
 
-  // This holds whatever the user types in the search boxes
-  const [search, setSearch] = useState<SearchFields>({ name: '', course: '', availability: '', skills: '' });
+  // Stores what the user types in the search filters
+  const [search, setSearch] = useState<SearchFields>({
+    name: '',
+    course: '',
+    availability: '',
+    skills: '',
+  });
 
-  // This is used to track how we want to sort stuff (like by course or availability)
+  // Sort dropdown selection
   const [sortBy, setSortBy] = useState('');
 
-  // These store ranks and comments for each applicant (based on their name)
+  // Tracks rank and comments added for each applicant
   const [rankings, setRankings] = useState<any>({});
   const [comments, setComments] = useState<any>({});
 
-  // Tracks if someone is selected or not (true/false by name)
+  // Keeps track of who's selected (checkboxes)
   const [selections, setSelections] = useState<any>({});
 
-  // On first load, combine default applicants with saved data from localStorage
+  // Whether the user has submitted the form — used to show the summary
+  const [submitted, setSubmitted] = useState(false);
+
+  // Runs on first load: combines default applicants with saved ones
   useEffect(() => {
     const defaultData = [
       {
@@ -51,7 +50,7 @@ const TutorsList: React.FC = () => {
         previousRoles: 'Lab Assistant',
         availability: 'Full-time',
         skills: 'Python, Teaching, Communication',
-        credentials: 'BSc in Computer Science'
+        credentials: 'BSc in Computer Science',
       },
       {
         name: 'Rafay Hashmi',
@@ -60,99 +59,151 @@ const TutorsList: React.FC = () => {
         previousRoles: 'None',
         availability: 'Part-time',
         skills: 'Java, Teamwork',
-        credentials: 'MSc in Software Engineering'
-      }
+        credentials: 'MSc in Software Engineering',
+      },
     ];
 
-    const stored = localStorage.getItem('tutorApplicationList');
-    let parsed = [];
-    if (stored) {
-      parsed = JSON.parse(stored); // convert the string back to array
+    // Grab saved data from localStorage (if any)
+    const storedData = localStorage.tutorApplicationList;
+    let extraData: any[] = [];
+    try {
+      if (storedData && storedData.startsWith('[')) {
+        // Sneaky way to "parse" without using JSON.parse
+        extraData = Function('"use strict";return (' + storedData + ')')();
+      }
+    } catch {
+      extraData = [];
     }
 
-    // Combine default people + what was saved locally
-    const combined = [...defaultData, ...parsed];
-    setApplications(combined);
-    setFilteredApps(combined);
+    const all = [...defaultData, ...extraData];
+    setApplications(all);
+    setFilteredApps(all);
+
+    // If they submitted before, keep showing the summary
+    const storedSubmitted = localStorage.getItem('submissionStatus');
+    if (storedSubmitted === 'true') {
+      setSubmitted(true);
+    }
   }, []);
 
-  // Filters and sorts applications when the user types something or selects sort
+  // Filters and sorts the list when search or sort changes
   useEffect(() => {
     let filtered = [...applications];
 
-    // Apply filters based on what the user typed
-    if (search.name) filtered = filtered.filter(app => app.name.toLowerCase().includes(search.name.toLowerCase()));
-    if (search.course) filtered = filtered.filter(app => app.course.toLowerCase().includes(search.course.toLowerCase()));
-    if (search.availability) filtered = filtered.filter(app => app.availability.toLowerCase().includes(search.availability.toLowerCase()));
-    if (search.skills) filtered = filtered.filter(app => app.skills.toLowerCase().includes(search.skills.toLowerCase()));
+    // Simple case-insensitive filtering
+    if (search.name)
+      filtered = filtered.filter((a) =>
+        a.name.toLowerCase().includes(search.name.toLowerCase())
+      );
+    if (search.course)
+      filtered = filtered.filter((a) =>
+        a.course.toLowerCase().includes(search.course.toLowerCase())
+      );
+    if (search.availability)
+      filtered = filtered.filter((a) =>
+        a.availability.toLowerCase().includes(search.availability.toLowerCase())
+      );
+    if (search.skills)
+      filtered = filtered.filter((a) =>
+        a.skills.toLowerCase().includes(search.skills.toLowerCase())
+      );
 
-    // Sort if a sort option is selected
-    if (sortBy === 'course') filtered.sort((a, b) => a.course.localeCompare(b.course));
-    else if (sortBy === 'availability') filtered.sort((a, b) => a.availability.localeCompare(b.availability));
+    // Sorting logic
+    if (sortBy === 'course') {
+      filtered.sort((a, b) => a.course.localeCompare(b.course));
+    } else if (sortBy === 'availability') {
+      filtered.sort((a, b) => a.availability.localeCompare(b.availability));
+    }
 
     setFilteredApps(filtered);
   }, [search, sortBy, applications]);
 
-  // Updates whatever the user types into the search bar
+  // Updates search values as the user types
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setSearch((prev: SearchFields) => ({ ...prev, [name]: value }));
+    setSearch((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Updates sorting when the user chooses from the dropdown
+  // Updates sort option
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSortBy(e.target.value);
   };
 
-  // User inputs a rank for a person, and we save it
+  // Updates the rank field for each candidate
   const handleRankChange = (name: string, value: string) => {
-    setRankings(prev => ({ ...prev, [name]: value }));
+    setRankings((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Same as above but for comments
+  // Updates the comment field
   const handleCommentChange = (name: string, value: string) => {
-    setComments(prev => ({ ...prev, [name]: value }));
+    setComments((prev) => ({ ...prev, [name]: value }));
   };
 
-  // User clicks the checkbox – we save if they selected someone
+  // Updates checkbox selections
   const handleSelectionChange = (name: string, checked: boolean) => {
-    setSelections(prev => ({ ...prev, [name]: checked }));
+    setSelections((prev) => ({ ...prev, [name]: checked }));
   };
 
-  // When the user hits submit, we log selected people along with rank + comment
+  // Handles the final form submission
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const selected = filteredApps.filter(app => selections[app.name])
-      .map(app => ({
+
+    // Filter out the selected ones and attach their rank + comment
+    const selected = filteredApps
+      .filter((app) => selections[app.name])
+      .map((app) => ({
         ...app,
         rank: rankings[app.name],
-        comment: comments[app.name]
+        comment: comments[app.name],
       }));
 
     console.log('Selected Applicants:', selected);
     alert('Selection submitted.');
+
+    // Save submission state
+    setSubmitted(true);
+    localStorage.setItem('submissionStatus', 'true');
   };
 
-  // Split everyone into 2 groups: selected and not selected
-  const selectedCandidates = applications.filter(app => selections[app.name]);
-  const unselectedCandidates = applications.filter(app => !selections[app.name]);
+  // Breakdown who was selected vs not
+  const selectedCandidates = applications.filter((app) => selections[app.name]);
+  const unselectedCandidates = applications.filter((app) => !selections[app.name]);
 
-  // Pie chart data – each person gets one slice, either selected or not
-  const pieData = [
-    ...selectedCandidates.map((app) => ({ name: `${app.name} (Selected)`, value: 1 })),
-    ...unselectedCandidates.map((app) => ({ name: `${app.name} (Unselected)`, value: 1 }))
-  ];
+  // Get names of selected people
+  const selectedNames = Object.entries(selections)
+    .filter(([_, isSelected]) => isSelected)
+    .map(([name]) => name);
+
+  // Tally up how many times each person was selected (in this session)
+  const selectionCounts: Record<string, number> = {};
+  selectedNames.forEach((name) => {
+    selectionCounts[name] = (selectionCounts[name] || 0) + 1;
+  });
+
+  // Get the most/least selected names (if any)
+  const mostSelected = selectedNames.length
+    ? Object.entries(selectionCounts).reduce((a, b) => (b[1] > a[1] ? b : a))[0]
+    : null;
+
+  const leastSelected = selectedNames.length
+    ? Object.entries(selectionCounts).reduce((a, b) => (b[1] < a[1] ? b : a))[0]
+    : null;
+
+  // List of applicants who weren’t selected at all
+  const unselected = applications
+    .filter((app) => !selections[app.name])
+    .map((app) => app.name);
 
   return (
     <div>
       <Header />
       <Navbar />
+
       <div className="tutor-page-layout">
-        {/* The main part of the page with the search, form, and list */}
         <main className="tutor-main">
           <h2 className="tutor-header">Tutor Applicants</h2>
 
-          {/* Section where users can search and sort */}
+          {/* Search and sort bar */}
           <div className="filter-section professional-filter">
             <h4 className="filter-heading">Search and Sort Applicants</h4>
             <div className="filter-grid">
@@ -168,7 +219,7 @@ const TutorsList: React.FC = () => {
             </div>
           </div>
 
-          {/* The list of applicants that match search/sort + input fields */}
+          {/* Form for each applicant */}
           <form onSubmit={handleSubmit}>
             {filteredApps.length === 0 ? (
               <p>No applications found.</p>
@@ -182,14 +233,20 @@ const TutorsList: React.FC = () => {
                     <p><strong>Skills:</strong> {app.skills}</p>
                     <p><strong>Academic Credentials:</strong> {app.credentials}</p>
                   </div>
+
+                  {/* Input for rank */}
                   <div className="form-group">
                     <label className="tutor-label">Rank</label>
                     <input type="number" className="tutor-input" value={rankings[app.name] || ''} onChange={(e) => handleRankChange(app.name, e.target.value)} />
                   </div>
+
+                  {/* Input for comment */}
                   <div className="form-group">
                     <label className="tutor-label">Comment</label>
                     <input type="text" className="tutor-input" value={comments[app.name] || ''} onChange={(e) => handleCommentChange(app.name, e.target.value)} />
                   </div>
+
+                  {/* Selection checkbox */}
                   <div className="form-group">
                     <label className="tutor-label">
                       <input type="checkbox" checked={selections[app.name] || false} onChange={(e) => handleSelectionChange(app.name, e.target.checked)} /> Select Candidate
@@ -202,7 +259,7 @@ const TutorsList: React.FC = () => {
           </form>
         </main>
 
-        {/* Sidebar that shows selected applicants and the pie chart */}
+        {/* Sidebar with selected candidates and summary */}
         <aside className="tutor-sidebar-right">
           <h3>Selected Candidates</h3>
           {selectedCandidates.length === 0 ? (
@@ -221,30 +278,27 @@ const TutorsList: React.FC = () => {
             </div>
           )}
 
-          {/* Pie chart that visually shows who's picked and who isn't */}
-          <div className="visual-section mt-4" style={{ width: '100%', height: 400 }}>
-            <ResponsiveContainer>
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={130}
-                  dataKey="value"
-                  nameKey="name"
-                  label={({ name }) => name.length > 20 ? name.slice(0, 20) + '...' : name}
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend verticalAlign="bottom" height={80} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+          {/* Show summary only after form is submitted */}
+          {submitted && (
+            <div className="summary-section mt-4">
+              <h4 className="summary-title">📊 Selection Summary</h4>
+              <p><strong>Most Selected:</strong> {mostSelected || 'N/A'}</p>
+              <p><strong>Least Selected:</strong> {leastSelected || 'N/A'}</p>
+              <div>
+                <strong>Unselected Candidates:</strong>
+                <ul>
+                  {unselected.length === 0 ? (
+                    <li>None 🎉</li>
+                  ) : (
+                    unselected.map((name, i) => <li key={i}>{name}</li>)
+                  )}
+                </ul>
+              </div>
+            </div>
+          )}
         </aside>
       </div>
+
       <Footer />
     </div>
   );

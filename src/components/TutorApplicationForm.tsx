@@ -1,5 +1,3 @@
-// ✅ TutorApplication.tsx — Tutor Application Form with Validations
-
 // importing the usual stuff — React and components for the page layout
 import React, { useState } from 'react';
 import Header from '../components/Header';
