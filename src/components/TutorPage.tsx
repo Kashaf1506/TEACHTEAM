@@ -45,7 +45,7 @@ const TutorsList: React.FC = () => {
   useEffect(() => {
     const defaultData = [
       {
-        name: 'Amir Khan',
+        name: 'Abdul Hammad',
         role: 'Tutor',
         course: 'COSC1234',
         previousRoles: 'Lab Assistant',
@@ -54,7 +54,7 @@ const TutorsList: React.FC = () => {
         credentials: 'BSc in Computer Science'
       },
       {
-        name: 'Sara Li',
+        name: 'Rafay Hashmi',
         role: 'Lab Assistant',
         course: 'COSC2345',
         previousRoles: 'None',
