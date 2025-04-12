@@ -1,5 +1,6 @@
 // importing the usual stuff — React and components for the page layout
 import React, { useState } from 'react';
+import { useRouter } from 'next/router'; // ✅ Next.js router
 import Header from '../components/Header';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -16,6 +17,8 @@ type TutorFormData = {
 };
 
 const TutorApplication: React.FC = () => {
+  const router = useRouter(); // ✅ useRouter hook
+
   // setting up state to hold all the form data — all fields start empty
   const [formData, setFormData] = useState<TutorFormData>({
     name: '',
@@ -58,16 +61,15 @@ const TutorApplication: React.FC = () => {
 
   // when the user hits submit — we check the form and then save to localStorage
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault(); // stop the page from refreshing
-    if (!validateForm()) return; // if form’s no good, stop here
+    e.preventDefault();
+    if (!validateForm()) return;
 
-    // get any saved applications from before, add the new one in, and save it all
     const existing = JSON.parse(localStorage.getItem('tutorApplicationList') || '[]');
     const updated = [...existing, formData];
     localStorage.setItem('tutorApplicationList', JSON.stringify(updated));
 
-    // bounce the user over to the list page after submitting
-    window.location.href = '/TutorsList';
+    alert('Application submitted successfully!');
+    router.push('/tutor-page'); // ✅ use Next.js navigation
   };
 
   return (
@@ -82,17 +84,36 @@ const TutorApplication: React.FC = () => {
         <form onSubmit={handleSubmit}>
           {/* each input follows the same pattern: label + input + handleChange */}
           <label className="tutor-label">Full Name</label>
-          <input type="text" name="name" value={formData.name} onChange={handleChange} className="tutor-input" required />
+          <input
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            className="tutor-input"
+            required
+          />
 
           <label className="tutor-label">Select Role</label>
-          <select name="role" value={formData.role} onChange={handleChange} className="tutor-select" required>
+          <select
+            name="role"
+            value={formData.role}
+            onChange={handleChange}
+            className="tutor-select"
+            required
+          >
             <option value="">-- Select --</option>
             <option value="Tutor">Tutor</option>
             <option value="Lab Assistant">Lab Assistant</option>
           </select>
 
           <label className="tutor-label">Select Course</label>
-          <select name="course" value={formData.course} onChange={handleChange} className="tutor-select" required>
+          <select
+            name="course"
+            value={formData.course}
+            onChange={handleChange}
+            className="tutor-select"
+            required
+          >
             <option value="">-- Select Course --</option>
             {courses.map((course) => (
               <option key={course.code} value={course.code}>
@@ -102,23 +123,51 @@ const TutorApplication: React.FC = () => {
           </select>
 
           <label className="tutor-label">Previous Roles</label>
-          <input type="text" name="previousRoles" value={formData.previousRoles} onChange={handleChange} className="tutor-input" />
+          <input
+            type="text"
+            name="previousRoles"
+            value={formData.previousRoles}
+            onChange={handleChange}
+            className="tutor-input"
+          />
 
           <label className="tutor-label">Availability</label>
-          <select name="availability" value={formData.availability} onChange={handleChange} className="tutor-select" required>
+          <select
+            name="availability"
+            value={formData.availability}
+            onChange={handleChange}
+            className="tutor-select"
+            required
+          >
             <option value="">-- Select --</option>
             <option value="Part-time">Part-time</option>
             <option value="Full-time">Full-time</option>
           </select>
 
           <label className="tutor-label">Skills</label>
-          <input type="text" name="skills" value={formData.skills} onChange={handleChange} className="tutor-input" required />
+          <input
+            type="text"
+            name="skills"
+            value={formData.skills}
+            onChange={handleChange}
+            className="tutor-input"
+            required
+          />
 
           <label className="tutor-label">Academic Credentials</label>
-          <input type="text" name="credentials" value={formData.credentials} onChange={handleChange} className="tutor-input" required />
+          <input
+            type="text"
+            name="credentials"
+            value={formData.credentials}
+            onChange={handleChange}
+            className="tutor-input"
+            required
+          />
 
           {/* final button to send the form */}
-          <button type="submit" className="tutor-button">Submit Application</button>
+          <button type="submit" className="tutor-button">
+            Submit Application
+          </button>
         </form>
       </main>
       {/* footer to wrap up the page */}
@@ -128,3 +177,4 @@ const TutorApplication: React.FC = () => {
 };
 
 export default TutorApplication;
+
