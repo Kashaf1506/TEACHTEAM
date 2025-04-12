@@ -25,6 +25,8 @@ Once the application is running, you can:
 - **Apply to Become a Tutor**: Once logged in, apply to become a tutor or view the applicants.
 - **Sign Out**: Log out of your account.
 
+GitHub URL: https://github.com/rmit-fsd-2025-s1/s4104802-s4033877-a1
+
 Info to sign-in to the page: {"email":"Janedoe21@gmail.com","password":"Doe@12345"}
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
