@@ -613,7 +613,7 @@ body {
   gap: 1.25rem;
 }
 
-/* SignOut.module.css */
+
 .container {
   display: flex;
   justify-content: center;
@@ -704,18 +704,6 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Image styling */
-.tutor-side-image {
-  width: 300px;
-  height: 400px;
-  object-fit: cover;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: auto;
-  margin-bottom: auto;
-}
 
 /* Labels */
 .tutor-label {
@@ -745,3 +733,4 @@ body {
 .tutor-button:hover {
   background-color: #45a049;
 }
+

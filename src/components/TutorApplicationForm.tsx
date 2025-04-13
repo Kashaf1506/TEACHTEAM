@@ -85,13 +85,6 @@ const TutorApplication: React.FC = () => {
         <h2 className="tutor-title">Tutor Application</h2>
 
         <div className="tutor-flex-layout">
-          {/* left-side image next to the form */}
-          <img
-            src="/tutor1image.jpg"
-            alt="Mentor assisting student"
-            className="tutor-side-image"
-          />
-
           {/* the actual form, with labels + inputs for each piece of info */}
           <form onSubmit={handleSubmit} className="tutor-form">
             <label className="tutor-label">Full Name</label>
@@ -180,12 +173,7 @@ const TutorApplication: React.FC = () => {
             </button>
           </form>
 
-          {/* right-side image next to the form */}
-          <img
-            src="/tutor2image.jpg"
-            alt="Group of students"
-            className="tutor-side-image"
-          />
+          
         </div>
       </main>
       <Footer />
