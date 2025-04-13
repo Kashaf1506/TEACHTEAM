@@ -7,6 +7,8 @@ This is a Tutor Management System that allows users to sign in, and manage tutor
 
 
 First, run the development server:
+run npm install --save-dev @types/react
+run npm install next react react-dom
 
 ```bash
 npm run dev
