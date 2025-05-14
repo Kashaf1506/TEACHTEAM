@@ -4,20 +4,20 @@ import { LecturerCourse } from './LecturerCourse';
 @Entity()
 export class Lecturer {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column({ unique: true })
-  email: string;
+  email!: string;
 
   @Column()
-  password: string;
+  password!: string;
 
   @Column()
-  firstName: string;
+  firstName!: string;
 
   @Column()
-  lastName: string;
+  lastName!: string;
 
   @OneToMany(() => LecturerCourse, (lc) => lc.lecturer)
-  lecturerCourses: LecturerCourse[];
+  lecturerCourses!: LecturerCourse[];
 }

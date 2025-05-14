@@ -5,11 +5,11 @@ import { Course } from './Course';
 @Entity()
 export class LecturerCourse {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @ManyToOne(() => Lecturer, (lecturer) => lecturer.lecturerCourses)
-  lecturer: Lecturer;
+  lecturer!: Lecturer;
 
   @ManyToOne(() => Course, (course) => course.lecturerCourses)
-  course: Course;
+  course!: Course;
 }

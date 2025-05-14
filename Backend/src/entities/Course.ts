@@ -5,17 +5,17 @@ import { LecturerCourse } from './LecturerCourse';
 @Entity()
 export class Course {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column()
-  name: string;
+  name!: string;
 
   @Column({ unique: true })
-  code: string; // e.g., "COMPSCI101"
+  code!: string; // e.g., "COMPSCI101"
 
   @OneToMany(() => Application, (app) => app.course)
-  applications: Application[];
+  applications!: Application[];
 
   @OneToMany(() => LecturerCourse, (lc) => lc.course)
-  lecturerCourses: LecturerCourse[];
+  lecturerCourses!: LecturerCourse[];
 }

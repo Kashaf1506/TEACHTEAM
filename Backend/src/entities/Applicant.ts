@@ -1,24 +1,23 @@
-// src/entities/Applicant.ts
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
-import { Application } from "./Application"; // Ensure this path is correct
+import { Application } from "./Application";
 
 @Entity()
 export class Applicant {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number; // Note the "!" definite assignment assertion
 
   @Column({ unique: true })
-  email: string;
+  email!: string;
 
   @Column()
-  password: string;
+  password!: string;
 
   @Column()
-  firstName: string;
+  firstName!: string;
 
   @Column()
-  lastName: string;
+  lastName!: string;
 
   @OneToMany(() => Application, (app) => app.applicant)
-  applications: Application[];
+  applications!: Application[];
 }

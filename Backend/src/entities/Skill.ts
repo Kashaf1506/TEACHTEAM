@@ -4,11 +4,11 @@ import { ApplicationSkill } from './ApplicationSkill';
 @Entity()
 export class Skill {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column({ unique: true })
-  name: string; // e.g., "HTML", "Python"
+  name!: string; // e.g., "HTML", "Python"
 
   @OneToMany(() => ApplicationSkill, (appSkill) => appSkill.skill)
-  applicationSkills: ApplicationSkill[];
+  applicationSkills!: ApplicationSkill[];
 }

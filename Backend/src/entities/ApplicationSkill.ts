@@ -5,11 +5,11 @@ import { Skill } from './Skill';
 @Entity()
 export class ApplicationSkill {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @ManyToOne(() => Application, (app) => app.skills)
-  application: Application;
+  application!: Application;
 
   @ManyToOne(() => Skill, (skill) => skill.applicationSkills)
-  skill: Skill;
+  skill!: Skill;
 }

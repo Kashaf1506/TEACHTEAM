@@ -11,23 +11,23 @@ export enum ApplicationRole {
 @Entity()
 export class Application {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @ManyToOne(() => Applicant, (applicant) => applicant.applications)
-  applicant: Applicant;
+  applicant!: Applicant;
 
   @ManyToOne(() => Course, (course) => course.applications)
-  course: Course;
+  course!: Course;
 
   @Column({ type: 'enum', enum: ApplicationRole })
-  role: ApplicationRole;
+  role!: ApplicationRole;
 
   @Column()
-  availability: string; // e.g., "Mon/Wed 2-4PM"
+  availability!: string; // e.g., "Mon/Wed 2-4PM"
 
   @Column()
-  academicCreds: string; // e.g., "BSc Computer Science"
+  academicCreds!: string; // e.g., "BSc Computer Science"
 
   @OneToMany(() => ApplicationSkill, (appSkill) => appSkill.application)
-  skills: ApplicationSkill[];
+  skills!: ApplicationSkill[];
 }
