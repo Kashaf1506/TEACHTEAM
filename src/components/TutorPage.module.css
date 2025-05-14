@@ -1,0 +1,139 @@
+/* TutorPage.module.css - Valid CSS Module Styles Only */
+/* to fix a component specific buid error*/
+
+/* Layout */
+.tutorPageLayout {
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+    padding: 2rem;
+  }
+  
+  .tutorMain {
+    flex: 3;
+  }
+  
+  .tutorSidebarRight {
+    flex: 1;
+    background-color: #f9f9f9;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    border-left: 4px solid #6a561a;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+  
+  /* Cards */
+  .applicantItem {
+    background-color: #a69677;
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  
+  .selectedCard {
+    background-color: #a69677;
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  /* Form elements */
+  .tutorInput {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 1rem;
+    color: black;
+    background-color: white;
+  }
+  
+  .tutorSelect {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+  
+  .tutorButton {
+    padding: 0.75rem 1rem;
+    background-color: #6a561a;
+    color: white;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    margin-top: 1.5rem;
+    cursor: pointer;
+    width: 100%;
+  }
+  
+  /* Filter section */
+  .professionalFilter {
+    background: #ffefce;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    margin-bottom: 2rem;
+    border-left: 5px solid #6a561a;
+  }
+  
+  .filterHeading {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #6a561a;
+  }
+  
+  .filterGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+  
+  /* Text elements */
+  .applicantName {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #ffffff;
+  }
+  
+  .candidateName {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #ffffff;
+  }
+  
+  /* Utility classes */
+  .formGroup {
+    margin-top: 1rem;
+  }
+  
+  .selectedCards {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  
+  /* Hover states */
+  .tutorButton:hover {
+    background-color: #574511;
+  }
+  
+  .applicantItem:hover, 
+  .selectedCard:hover {
+    transform: translateY(-3px);
+  }
+  
+  .tutorInput:focus,
+  .tutorSelect:focus {
+    border-color: #8b7344;
+    outline: none;
+  }
