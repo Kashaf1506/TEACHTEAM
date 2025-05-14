@@ -9,19 +9,21 @@ import Image from 'next/image';
 const Home: React.FC = () => {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
     const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    const role = localStorage.getItem('userRole');
+
     setIsLoggedIn(loggedIn);
+    setUserRole(role);
 
     if (!loggedIn) {
       router.push('/sign-in');
     }
   }, [router]);
 
-  if (!isLoggedIn) {
-    return null; // You can add a loading spinner or a redirect message here
-  }
+  if (!isLoggedIn) return null;
 
   return (
     <div className="homepage-container">
@@ -32,7 +34,6 @@ const Home: React.FC = () => {
         <section>
           <h2 className="homepage-section-header">Welcome to TeachTeam!</h2>
 
-          {/* Flex container for image + boxes side by side */}
           <div className="homepage-hero-section">
             <div className="image-wrapper">
               <Image
@@ -46,25 +47,29 @@ const Home: React.FC = () => {
             </div>
 
             <div className="info-boxes-side">
-              <div className="info-box">
-                <h3 className="info-box-title">For Applicants</h3>
-                <p className="info-box-description">
-                  Are you looking to become a tutor? Fill out the form and submit your details to apply.
-                </p>
-                <Link href="/tutor-application">
-                  <button className="info-box-button">Become a tutor!</button>
-                </Link>
-              </div>
+              {userRole === 'tutor' && (
+                <div className="info-box">
+                  <h3 className="info-box-title">For Applicants</h3>
+                  <p className="info-box-description">
+                    Are you looking to become a tutor? Fill out the form and submit your details to apply.
+                  </p>
+                  <Link href="/tutor-application">
+                    <button className="info-box-button">Become a tutor!</button>
+                  </Link>
+                </div>
+              )}
 
-              <div className="info-box">
-                <h3 className="info-box-title">For Lecturers</h3>
-                <p className="info-box-description">
-                  Looking for a tutor? Browse applicants and select the one that fits your requirements.
-                </p>
-                <Link href="/tutor-page">
-                  <button className="info-box-button">View applicants</button>
-                </Link>
-              </div>
+              {userRole === 'lecturer' && (
+                <div className="info-box">
+                  <h3 className="info-box-title">For Lecturers</h3>
+                  <p className="info-box-description">
+                    Looking for a tutor? Browse applicants and select the one that fits your requirements.
+                  </p>
+                  <Link href="/tutor-page">
+                    <button className="info-box-button">View applicants</button>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -76,4 +81,3 @@ const Home: React.FC = () => {
 };
 
 export default Home;
-
