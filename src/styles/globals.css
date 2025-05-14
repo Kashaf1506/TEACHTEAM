@@ -734,24 +734,3 @@ body {
   background-color: #45a049;
 }
 
-/* Modal 2C Buttons */
-.modal-2c-buttons {
-  margin-top: 20px;
-  display: flex;
-  justify-content: center;
-}
-
-.modal-2c-button {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 15px;
-  background-color: #4a90e2; /* default blue for now */
-  color: white;
-  transition: opacity 0.3s ease;
-}
-
-.modal-2c-button:hover {
-  opacity: 0.85;
-}
