@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { useLocalStorage } from '../utils/useLocalStorage'; // Custom hook
 import Header from '../components/Header'; // Header
 import { useRouter } from 'next/router'; // Navigation
-
 const SignInForm: React.FC = () => {
   const [email, setEmail] = useState('');
+ 
+
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -23,9 +24,8 @@ const SignInForm: React.FC = () => {
       ];
       setStoredUsers(defaultUser);
     }
-  }, []);
+  }, [setStoredUsers]); // ✅ fixed
 
-  // Handle sign-in
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const user = storedUsers.find((u) => u.email === email && u.password === password);
@@ -39,7 +39,6 @@ const SignInForm: React.FC = () => {
     }
   };
 
-  // Handle role selection
   const handleNavigation = (path: string) => {
     if (path === '/tutor-application') {
       localStorage.setItem('userRole', 'tutor');
@@ -54,7 +53,6 @@ const SignInForm: React.FC = () => {
   return (
     <div>
       <div style={{ display: 'flex', height: '100vh' }}>
-        {/* Left Side Image */}
         <div
           style={{
             flex: 1,
@@ -63,8 +61,6 @@ const SignInForm: React.FC = () => {
             backgroundPosition: 'center',
           }}
         />
-
-        {/* Right Side Form */}
         <div
           style={{
             flex: 1,
@@ -115,9 +111,7 @@ const SignInForm: React.FC = () => {
             </form>
 
             <p
-              className={`signin-message ${
-                message === 'Login successful!' ? 'success' : 'error'
-              }`}
+              className={`signin-message ${message === 'Login successful!' ? 'success' : 'error'}`}
             >
               {message}
             </p>
@@ -126,7 +120,7 @@ const SignInForm: React.FC = () => {
               className="sign-up-button2"
               onClick={() => router.push('/sign-up')}
             >
-              Don't have an account? Sign Up
+              Don&rsquo;t have an account? Sign Up
             </button>
           </div>
         </div>

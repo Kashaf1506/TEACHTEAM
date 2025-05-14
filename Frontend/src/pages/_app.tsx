@@ -1,10 +1,10 @@
 import "@/styles/globals.css";
-import { useRouter } from 'next/router';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import Navbar from '../components/Navbar';
 
-export default function App({ Component, pageProps }: any) {
+import { useRouter } from 'next/router';
+import type { AppProps } from 'next/app';
+import Footer from '../components/Footer';
+
+export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
 
   // List of routes that do not need the header/footer/navbar
@@ -13,8 +13,8 @@ export default function App({ Component, pageProps }: any) {
 
   return (
     <>
-    <Component {...pageProps} />
-    {showLayout && <Footer />}
-  </>
-);
+      <Component {...pageProps} />
+      {showLayout && <Footer />}
+    </>
+  );
 }

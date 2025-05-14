@@ -2,6 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Header from '../components/Header';
 
+type User = {
+  email: string;
+  password: string;
+};
+
 const SignUpForm: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,15 +39,15 @@ const SignUpForm: React.FC = () => {
       return;
     }
 
-    const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
-    const userExists = existingUsers.some((user: any) => user.email === email);
+    const existingUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+    const userExists = existingUsers.some((user) => user.email === email);
 
     if (userExists) {
       setMessage('An account with this email already exists.');
       return;
     }
 
-    const newUser = { email, password };
+    const newUser: User = { email, password };
     localStorage.setItem('users', JSON.stringify([...existingUsers, newUser]));
 
     setMessage('');

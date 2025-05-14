@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Chart } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
-import '../styles/globals.css';
+import '../components/TutorPage.module.css';
 
 // Register necessary components for chart.js
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
@@ -16,26 +16,35 @@ type SearchFields = {
   skills: string;
 };
 
+type TutorApplication = {
+  name: string;
+  role: string;
+  course: string;
+  previousRoles: string;
+  availability: string;
+  skills: string;
+  credentials: string;
+};
+
 const TutorsList: React.FC = () => {
   // State hooks for storing data
-  const [applications, setApplications] = useState<any[]>([]); // Stores all tutor applications
-  const [filteredApps, setFilteredApps] = useState<any[]>([]); // Stores filtered applications based on search criteria
-  const [search, setSearch] = useState<SearchFields>({ // Stores the search filter values
+  const [applications, setApplications] = useState<TutorApplication[]>([]);
+  const [filteredApps, setFilteredApps] = useState<TutorApplication[]>([]);
+  const [search, setSearch] = useState<SearchFields>({
     name: '',
     course: '',
     availability: '',
     skills: '',
   });
 
-  const [sortBy, setSortBy] = useState(''); // Stores the sorting criterion
-  const [rankings, setRankings] = useState<Record<string, string>>({}); // Stores the rankings for each tutor
-  const [comments, setComments] = useState<Record<string, string>>({}); // Stores the comments for each tutor
-  const [selections, setSelections] = useState<Record<string, boolean>>({}); // Tracks whether a tutor is selected
-  const [submitted, setSubmitted] = useState(false); // Tracks if the selection has been submitted
+  const [sortBy, setSortBy] = useState('');
+  const [rankings, setRankings] = useState<Record<string, string>>({});
+  const [comments, setComments] = useState<Record<string, string>>({});
+  const [selections, setSelections] = useState<Record<string, boolean>>({});
+  const [submitted, setSubmitted] = useState(false);
 
-  // Effect hook to load the tutor data when the component mounts
   useEffect(() => {
-    const defaultData = [ // Default data to populate the list
+    const defaultData: TutorApplication[] = [
       {
         name: 'Abdul Hammad',
         role: 'Tutor',
@@ -56,34 +65,30 @@ const TutorsList: React.FC = () => {
       },
     ];
 
-    const storedData = localStorage.tutorApplicationList; // Retrieve stored tutor applications from local storage
-    let extraData: any[] = []; // Variable to hold additional data
+    const storedData = localStorage.tutorApplicationList;
+    let extraData: TutorApplication[] = [];
 
-    // Try parsing stored data if it exists
     try {
       if (storedData && storedData.startsWith('[')) {
         extraData = Function('"use strict";return (' + storedData + ')')();
       }
     } catch {
-      extraData = []; // If parsing fails, use an empty array
+      extraData = [];
     }
 
-    const all = [...defaultData, ...extraData]; // Combine default and stored data
-    setApplications(all); // Set the applications state
-    setFilteredApps(all); // Set the filtered applications state
+    const all = [...defaultData, ...extraData];
+    setApplications(all);
+    setFilteredApps(all);
 
-    // Check if submission status is stored in localStorage
     const storedSubmitted = localStorage.getItem('submissionStatus');
     if (storedSubmitted === 'true') {
-      setSubmitted(true); // Set the submitted state to true if status is found
+      setSubmitted(true);
     }
   }, []);
 
-  // Effect hook to filter and sort applications whenever search or sort criteria change
   useEffect(() => {
-    let filtered = [...applications]; // Start with all applications
+    let filtered = [...applications];
 
-    // Apply search filters
     if (search.name)
       filtered = filtered.filter((a) =>
         a.name.toLowerCase().includes(search.name.toLowerCase())
@@ -101,47 +106,39 @@ const TutorsList: React.FC = () => {
         a.skills.toLowerCase().includes(search.skills.toLowerCase())
       );
 
-    // Apply sorting based on selected criterion
     if (sortBy === 'course') {
       filtered.sort((a, b) => a.course.localeCompare(b.course));
     } else if (sortBy === 'availability') {
       filtered.sort((a, b) => a.availability.localeCompare(b.availability));
     }
 
-    setFilteredApps(filtered); // Set the filtered applications state
+    setFilteredApps(filtered);
   }, [search, sortBy, applications]);
 
-  // Handle input changes for search filters
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setSearch((prev: SearchFields) => ({ ...prev, [name]: value }));
   };
 
-  // Handle changes to the sort selection
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSortBy(e.target.value);
   };
 
-  // Handle ranking changes for each tutor
   const handleRankChange = (name: string, value: string) => {
     setRankings((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Handle comment changes for each tutor
   const handleCommentChange = (name: string, value: string) => {
     setComments((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Handle selection changes for each tutor (whether the tutor is selected)
   const handleSelectionChange = (name: string, checked: boolean) => {
     setSelections((prev) => ({ ...prev, [name]: checked }));
   };
 
-  // Handle the form submission
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Collect selected applicants and their details
     const selected = filteredApps
       .filter((app) => selections[app.name])
       .map((app) => ({
@@ -150,29 +147,25 @@ const TutorsList: React.FC = () => {
         comment: comments[app.name],
       }));
 
-    console.log('Selected Applicants:', selected); // Log selected applicants
-    alert('Selection submitted.'); // Show confirmation message
+    console.log('Selected Applicants:', selected);
+    alert('Selection submitted.');
 
-    setSubmitted(true); // Set submitted state to true
-    localStorage.setItem('submissionStatus', 'true'); // Store the submission status in local storage
+    setSubmitted(true);
+    localStorage.setItem('submissionStatus', 'true');
   };
 
-  // Get the list of selected and unselected candidates
   const selectedCandidates = applications.filter((app) => selections[app.name]);
-  const unselectedCandidates = applications.filter((app) => !selections[app.name]);
+  // Removed unused variable: const unselectedCandidates = applications.filter((app) => !selections[app.name]);
 
-  // Get the names of selected candidates
   const selectedNames = Object.entries(selections)
-    .filter(([_, isSelected]) => isSelected)
+    .filter(([, isSelected]) => isSelected)
     .map(([name]) => name);
 
-  // Calculate the counts of how many times each candidate was selected
   const selectionCounts: Record<string, number> = {};
   selectedNames.forEach((name) => {
     selectionCounts[name] = (selectionCounts[name] || 0) + 1;
   });
 
-  // Get the most and least selected candidates
   const mostSelected = selectedNames.length
     ? Object.entries(selectionCounts).reduce((a, b) => (b[1] > a[1] ? b : a))[0]
     : null;
@@ -181,12 +174,10 @@ const TutorsList: React.FC = () => {
     ? Object.entries(selectionCounts).reduce((a, b) => (b[1] < a[1] ? b : a))[0]
     : null;
 
-  // Get the list of unselected candidates
   const unselected = applications
     .filter((app) => !selections[app.name])
     .map((app) => app.name);
 
-  // Data for chart to show most and least selected candidates
   const chartData = {
     labels: [mostSelected || 'No Selections', leastSelected || 'No Selections'],
     datasets: [
@@ -197,8 +188,8 @@ const TutorsList: React.FC = () => {
           leastSelected ? selectionCounts[leastSelected] : 0,
         ],
         backgroundColor: [
-          'rgba(255, 99, 132, 0.6)',  // Most selected in red
-          'rgba(54, 162, 235, 0.6)',  // Least selected in blue
+          'rgba(255, 99, 132, 0.6)',
+          'rgba(54, 162, 235, 0.6)',
         ],
         borderColor: [
           'rgba(255, 99, 132, 1)',
@@ -298,7 +289,6 @@ const TutorsList: React.FC = () => {
               </div>
             )}
 
-            {/* Display selected candidates */}
             {submitted && selectedCandidates.length > 0 && (
               <div className="selected-cards">
                 {selectedCandidates.map((app, idx) => (
@@ -322,4 +312,3 @@ const TutorsList: React.FC = () => {
 };
 
 export default TutorsList;
-
