@@ -10,17 +10,26 @@
     "test": "jest"
   },
   "dependencies": {
+    "@apollo/client": "^3.13.8",
+    "@apollo/server": "^4.12.1",
     "@chakra-ui/react": "^3.15.1",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "axios": "^1.9.0",
     "chart.js": "^4.4.8",
+    "express": "^5.1.0",
     "framer-motion": "^12.6.3",
+    "graphql": "^16.11.0",
+    "graphql-tag": "^2.12.6",
+    "mysql2": "^3.14.1",
     "next": "^15.3.2",
+    "nodemon": "^3.1.10",
     "react": "^19.1.0",
     "react-chartjs-2": "^5.3.0",
     "react-dom": "^19.1.0",
     "recharts": "^2.15.2",
-    "teachteamm": "file:"
+    "teachteamm": "file:",
+    "typeorm": "^0.3.24"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -29,6 +38,7 @@
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
+    "@types/axios": "^0.9.36",
     "@types/jest": "^29.5.14",
     "@types/node": "^20",
     "@types/react": "^19.1.4",
