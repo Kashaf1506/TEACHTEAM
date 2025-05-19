@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
-import { Applicant } from './Applicant';
+import { Applicant } from "./Applicant";
 import { Course } from './Course';
 import { ApplicationSkill } from './ApplicationSkill';
 

@@ -1,51 +1,65 @@
-import { useState, useEffect } from 'react';
-import { useLocalStorage } from '../utils/useLocalStorage'; // Custom hook
-import Header from '../components/Header'; // Header
-import { useRouter } from 'next/router'; // Navigation
-const SignInForm: React.FC = () => {
-  const [email, setEmail] = useState('');
- 
+import { useState } from 'react';
+import { useRouter } from 'next/router';
+import Header from '../components/Header';
+import { applicantApi, lecturerApi } from '../services/api';
 
-  const [password, setPassword] = useState('');
+interface SignInCredentials {
+  email: string;
+  password: string;
+}
+
+const SignInForm: React.FC = () => {
+  const [credentials, setCredentials] = useState<SignInCredentials>({
+    email: '',
+    password: ''
+  });
   const [message, setMessage] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [storedUsers, setStoredUsers] = useLocalStorage<{ email: string; password: string }[]>('users', []);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  // Set default user if none exist
-  useEffect(() => {
-    const hasUsers = localStorage.getItem('users');
-    if (!hasUsers) {
-      const defaultUser = [
-        {
-          email: 'Janedoe21@gmail.com',
-          password: 'Doe@12345',
-        },
-      ];
-      setStoredUsers(defaultUser);
-    }
-  }, [setStoredUsers]); // ✅ fixed
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setCredentials(prev => ({ ...prev, [name]: value }));
+  };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const user = storedUsers.find((u) => u.email === email && u.password === password);
+    setIsLoading(true);
+    setMessage('');
 
-    if (user) {
+    try {
+      // Try applicant login first
+      const applicantResponse = await applicantApi.signInApplicant(credentials);
+      
+      // Handle successful login
       setMessage('Login successful!');
       setIsModalOpen(true);
-      localStorage.setItem('isLoggedIn', 'true');
-    } else {
-      setMessage('Invalid credentials');
+      
+      // You can access the user data from applicantResponse
+      console.log('Logged in applicant:', applicantResponse);
+
+    } catch (applicantError) {
+      try {
+        // Try lecturer login if applicant fails
+        const lecturerResponse = await lecturerApi.signInLecturer(credentials);
+        
+        // Handle successful login
+        setMessage('Login successful!');
+        setIsModalOpen(true);
+        
+        // You can access the user data from lecturerResponse
+        console.log('Logged in lecturer:', lecturerResponse);
+
+      } catch (lecturerError) {
+        setMessage('Invalid email or password');
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleNavigation = (path: string) => {
-    if (path === '/tutor-application') {
-      localStorage.setItem('userRole', 'tutor');
-    } else if (path === '/tutor-page') {
-      localStorage.setItem('userRole', 'lecturer');
-    }
-
     setIsModalOpen(false);
     router.push(path);
   };
@@ -89,8 +103,9 @@ const SignInForm: React.FC = () => {
                 <label className="signin-label">Email</label>
                 <input
                   type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  name="email"
+                  value={credentials.email}
+                  onChange={handleChange}
                   className="signin-input"
                   required
                 />
@@ -99,20 +114,19 @@ const SignInForm: React.FC = () => {
                 <label className="signin-label">Password</label>
                 <input
                   type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  name="password"
+                  value={credentials.password}
+                  onChange={handleChange}
                   className="signin-input"
                   required
                 />
               </div>
-              <button type="submit" className="signin-button">
-                Sign In
+              <button type="submit" className="signin-button" disabled={isLoading}>
+                {isLoading ? 'Signing in...' : 'Sign In'}
               </button>
             </form>
 
-            <p
-              className={`signin-message ${message === 'Login successful!' ? 'success' : 'error'}`}
-            >
+            <p className={`signin-message ${message === 'Login successful!' ? 'success' : 'error'}`}>
               {message}
             </p>
 
@@ -120,13 +134,12 @@ const SignInForm: React.FC = () => {
               className="sign-up-button2"
               onClick={() => router.push('/sign-up')}
             >
-              Don&rsquo;t have an account? Sign Up
+              Don't have an account? Sign Up
             </button>
           </div>
         </div>
       </div>
 
-      {/* Modal for role selection */}
       {isModalOpen && (
         <div className="modal-overlay">
           <div className="modal-content">
