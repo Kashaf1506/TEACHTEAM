@@ -66,7 +66,9 @@ export default function SignInForm() {
           }}
         >
           <div style={{ marginBottom: '1rem' }}>
-            {/* Your Header component */}
+          <header className="header">
+      <h1 className="header-title">TEACHTEAM </h1>
+    </header>
           </div>
 
           <div
