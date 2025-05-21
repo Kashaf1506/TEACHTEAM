@@ -1,62 +1,43 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
-import Header from '../components/Header';
 import { applicantApi, lecturerApi } from '../services/api';
 
-interface SignInCredentials {
-  email: string;
-  password: string;
-}
-
-const SignInForm: React.FC = () => {
-  const [credentials, setCredentials] = useState<SignInCredentials>({
+export default function SignInForm() {
+  const router = useRouter();
+  const [credentials, setCredentials] = useState({
     email: '',
     password: ''
   });
-  const [message, setMessage] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userType, setUserType] = useState<'applicant' | 'lecturer'>('applicant');
+  const [message, setMessage] = useState<{text: string, isError: boolean}>({text: '', isError: false});
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setCredentials(prev => ({ ...prev, [name]: value }));
-  };
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setMessage('');
+    setMessage({text: '', isError: false});
 
     try {
-      // Try applicant login first
-      const applicantResponse = await applicantApi.signInApplicant(credentials);
-      
-      // Handle successful login
-      setMessage('Login successful!');
-      setIsModalOpen(true);
-      
-      // You can access the user data from applicantResponse
-      console.log('Logged in applicant:', applicantResponse);
-
-    } catch (applicantError) {
-      try {
-        // Try lecturer login if applicant fails
-        const lecturerResponse = await lecturerApi.signInLecturer(credentials);
-        
-        // Handle successful login
-        setMessage('Login successful!');
-        setIsModalOpen(true);
-        
-        // You can access the user data from lecturerResponse
-        console.log('Logged in lecturer:', lecturerResponse);
-
-      } catch (lecturerError) {
-        setMessage('Invalid email or password');
+      if (userType === 'applicant') {
+        await applicantApi.signInApplicant(credentials);
+      } else {
+        await lecturerApi.signInLecturer(credentials);
       }
+      
+      setIsModalOpen(true);
+      setMessage({text: '', isError: false});
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || 'Login failed';
+      setMessage({text: errorMessage, isError: true});
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setCredentials(prev => ({ ...prev, [name]: value }));
   };
 
   const handleNavigation = (path: string) => {
@@ -85,7 +66,7 @@ const SignInForm: React.FC = () => {
           }}
         >
           <div style={{ marginBottom: '1rem' }}>
-            <Header />
+            {/* Your Header component */}
           </div>
 
           <div
@@ -121,19 +102,43 @@ const SignInForm: React.FC = () => {
                   required
                 />
               </div>
+              
+              <div style={{ margin: '1rem 0' }}>
+                <label className="signin-label">I am a:</label>
+                <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem' }}>
+                  <label>
+                    <input
+                      type="radio"
+                      name="userType"
+                      checked={userType === 'applicant'}
+                      onChange={() => setUserType('applicant')}
+                    />
+                    Applicant
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      name="userType"
+                      checked={userType === 'lecturer'}
+                      onChange={() => setUserType('lecturer')}
+                    />
+                    Lecturer
+                  </label>
+                </div>
+              </div>
+
               <button type="submit" className="signin-button" disabled={isLoading}>
-                {isLoading ? 'Signing in...' : 'Sign In'}
+                {isLoading ? 'Signing In...' : 'Sign In'}
               </button>
             </form>
 
-            <p className={`signin-message ${message === 'Login successful!' ? 'success' : 'error'}`}>
-              {message}
-            </p>
+            {message.text && (
+              <p className={`signin-message ${message.isError ? 'error' : ''}`}>
+                {message.text}
+              </p>
+            )}
 
-            <button
-              className="sign-up-button2"
-              onClick={() => router.push('/sign-up')}
-            >
+            <button className="sign-up-button2" onClick={() => router.push('/sign-up')}>
               Don't have an account? Sign Up
             </button>
           </div>
@@ -144,26 +149,34 @@ const SignInForm: React.FC = () => {
         <div className="modal-overlay">
           <div className="modal-content">
             <h2>Welcome!</h2>
-            <p>Would you like to become a tutor or view applicants?</p>
-            <div className="modal-buttons">
-              <button
-                onClick={() => handleNavigation('/tutor-application')}
-                className="modal-button blue"
-              >
-                Become a Tutor!
-              </button>
-              <button
-                onClick={() => handleNavigation('/tutor-page')}
-                className="modal-button gray"
-              >
-                View Applicants
-              </button>
-            </div>
+            {userType === 'applicant' ? (
+              <>
+                <p>Would you like to become a tutor?</p>
+                <div className="modal-buttons">
+                  <button
+                    onClick={() => handleNavigation('/tutor-application')}
+                    className="modal-button blue"
+                  >
+                    Become a Tutor!
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>You can view applicants now</p>
+                <div className="modal-buttons">
+                  <button
+                    onClick={() => handleNavigation('/tutor-page')}
+                    className="modal-button gray"
+                  >
+                    View Applicants
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
     </div>
   );
-};
-
-export default SignInForm;
+}

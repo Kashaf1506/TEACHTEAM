@@ -1,77 +1,90 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/router';
-import Header from '../components/Header';
 import { applicantApi, lecturerApi } from '../services/api';
 
-interface SignUpData {
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
-  userType: 'applicant' | 'lecturer';
-}
-
-const SignUpForm: React.FC = () => {
-  const [formData, setFormData] = useState<SignUpData>({
-    email: '',
-    password: '',
+export default function SignUpForm() {
+  const router = useRouter();
+  const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
-    userType: 'applicant'
+    email: '',
+    password: '',
+    confirmPassword: ''
   });
-  const [message, setMessage] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userType, setUserType] = useState<'applicant' | 'lecturer'>('applicant');
+  const [message, setMessage] = useState<{text: string, isError: boolean}>({text: '', isError: false});
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const isPasswordStrong = (pwd: string): boolean => {
-    const lengthCheck = pwd.length >= 8;
-    const upperCheck = /[A-Z]/.test(pwd);
-    const lowerCheck = /[a-z]/.test(pwd);
-    const numberCheck = /[0-9]/.test(pwd);
-    const specialCheck = /[!@#$%^&*(),.?":{}|<>]/.test(pwd);
-    return lengthCheck && upperCheck && lowerCheck && numberCheck && specialCheck;
-  };
+  const validateForm = () => {
+    if (!formData.email || !formData.password || !formData.firstName || !formData.lastName) {
+      setMessage({text: 'All fields are required', isError: true});
+      return false;
+    }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    if (formData.password.length < 8) {
+      setMessage({text: 'Password must be at least 8 characters', isError: true});
+      return false;
+    }
+
+    if (!formData.email.includes('@')) {
+      setMessage({text: 'Invalid email format', isError: true});
+      return false;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setMessage({text: 'Passwords do not match', isError: true});
+      return false;
+    }
+
+    return true;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setMessage({text: '', isError: false});
 
-    if (!isPasswordStrong(formData.password)) {
-      setMessage('Password must be at least 8 characters and include uppercase, lowercase, number, and special character.');
+    if (!validateForm()) {
       setIsLoading(false);
       return;
     }
 
     try {
-      if (formData.userType === 'applicant') {
-        await applicantApi.signUpApplicant({
-          email: formData.email,
-          password: formData.password,
-          firstName: formData.firstName,
-          lastName: formData.lastName
-        });
+      const { confirmPassword, ...registrationData } = formData;
+      
+      if (userType === 'applicant') {
+        await applicantApi.signUpApplicant(registrationData);
       } else {
-        await lecturerApi.signUpLecturer({
-          email: formData.email,
-          password: formData.password,
-          firstName: formData.firstName,
-          lastName: formData.lastName
-        });
+        await lecturerApi.signUpLecturer(registrationData);
       }
       
-      setMessage('');
       setIsModalOpen(true);
-    } catch (error: any) {
-      setMessage(error.response?.data?.message || 'Registration failed. Please try again.');
+      setMessage({text: '', isError: false});
+    } catch (error: unknown) {
+      let errorMessage = 'Registration failed';
+      
+      if (typeof error === 'object' && error !== null) {
+        // Check for Axios error response
+        if ('response' in error) {
+          const axiosError = error as { response: { data: { message?: string } } };
+          errorMessage = axiosError.response?.data?.message || errorMessage;
+        } 
+        // Check for standard Error
+        else if ('message' in error) {
+          errorMessage = (error as Error).message;
+        }
+      }
+      
+      setMessage({text: errorMessage, isError: true});
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleLoginRedirect = () => {
@@ -89,7 +102,6 @@ const SignUpForm: React.FC = () => {
             backgroundPosition: 'center',
           }}
         />
-
         <div
           style={{
             flex: 1,
@@ -100,95 +112,166 @@ const SignUpForm: React.FC = () => {
           }}
         >
           <div style={{ marginBottom: '1rem' }}>
-            <Header />
+            {/* Your Header component */}
           </div>
 
-          <div className="signup-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <h2 className="signup-heading">Sign Up</h2>
-
-            <form onSubmit={handleSubmit} className="signup-form">
+          <div
+            className="signin-container"
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+            }}
+          >
+            <h2 className="signin-heading">Sign Up</h2>
+            <form onSubmit={handleSubmit} className="signin-form">
               <div>
-                <label className="signup-label">User Type</label>
-                <select
-                  name="userType"
-                  value={formData.userType}
-                  onChange={handleChange}
-                  className="signup-input"
-                  required
-                >
-                  <option value="applicant">Applicant</option>
-                  <option value="lecturer">Lecturer</option>
-                </select>
-              </div>
-              <div>
-                <label className="signup-label">First Name</label>
+                <label className="signin-label">First Name</label>
                 <input
                   type="text"
                   name="firstName"
                   value={formData.firstName}
                   onChange={handleChange}
-                  className="signup-input"
+                  className="signin-input"
                   required
                 />
               </div>
               <div>
-                <label className="signup-label">Last Name</label>
+                <label className="signin-label">Last Name</label>
                 <input
                   type="text"
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleChange}
-                  className="signup-input"
+                  className="signin-input"
                   required
                 />
               </div>
               <div>
-                <label className="signup-label">Email</label>
+                <label className="signin-label">Email</label>
                 <input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="signup-input"
+                  className="signin-input"
                   required
                 />
               </div>
               <div>
-                <label className="signup-label">Password</label>
+                <label className="signin-label">Password (min 8 characters)</label>
                 <input
                   type="password"
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="signup-input"
+                  className="signin-input"
                   required
+                  minLength={8}
                 />
               </div>
-              <button type="submit" className="signup-button" disabled={isLoading}>
+              <div>
+                <label className="signin-label">Confirm Password</label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  className="signin-input"
+                  required
+                  minLength={8}
+                />
+              </div>
+              
+              <div style={{ margin: '1rem 0' }}>
+                <label className="signin-label">I am a:</label>
+                <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem' }}>
+                  <label>
+                    <input
+                      type="radio"
+                      name="userType"
+                      checked={userType === 'applicant'}
+                      onChange={() => setUserType('applicant')}
+                    />
+                    Applicant
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      name="userType"
+                      checked={userType === 'lecturer'}
+                      onChange={() => setUserType('lecturer')}
+                    />
+                    Lecturer
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" className="signin-button" disabled={isLoading}>
                 {isLoading ? 'Processing...' : 'Sign Up'}
               </button>
             </form>
 
-            {message && <p className="signup-message error">{message}</p>}
+            {message.text && (
+              <p style={{ color: message.isError ? 'red' : 'green', marginTop: '1rem' }}>
+                {message.text}
+              </p>
+            )}
 
-            <button onClick={handleLoginRedirect} className="sign-in-button2">
-              Already have an account? Log in here!
+            <button 
+              style={{
+                marginTop: '1rem',
+                background: 'none',
+                border: 'none',
+                color: '#0066cc',
+                cursor: 'pointer',
+                textDecoration: 'underline'
+              }} 
+              onClick={handleLoginRedirect}
+            >
+              Already have an account? Sign In
             </button>
           </div>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content">
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            padding: '2rem',
+            borderRadius: '8px',
+            maxWidth: '500px',
+            width: '100%',
+            textAlign: 'center'
+          }}>
             <h2>Account Created Successfully!</h2>
             <p>You can now log in with your credentials.</p>
-            <div className="modal-buttons">
-              <button
+            <div style={{ marginTop: '1.5rem' }}>
+              <button 
                 onClick={handleLoginRedirect}
-                className="modal-button blue"
+                style={{
+                  padding: '0.5rem 1rem',
+                  backgroundColor: '#0066cc',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer'
+                }}
               >
-                Log in here
+                Sign In
               </button>
             </div>
           </div>
@@ -196,6 +279,4 @@ const SignUpForm: React.FC = () => {
       )}
     </div>
   );
-};
-
-export default SignUpForm;
+}

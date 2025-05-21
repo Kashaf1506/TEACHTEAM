@@ -24,49 +24,63 @@ export class ApplicantController {
   }
 
   async signUp(request: Request, response: Response) {
+    console.log("Signup request received:", request.body);
+    
     const { email, password, firstName, lastName } = request.body;
-
-    // Basic validation
+  
+    // Enhanced validation
     if (!email || !password || !firstName || !lastName) {
-      return response.status(400).json({ message: "All fields are required" });
+      console.log("Validation failed - missing fields");
+      return response.status(400).json({ 
+        message: "All fields are required",
+        received: request.body 
+      });
     }
-
-    if (password.length < 8) {
-      return response.status(400).json({ message: "Password must be at least 8 characters" });
-    }
-
-    if (!email.includes("@")) {
-      return response.status(400).json({ message: "Invalid email format" });
-    }
-
+  
     try {
-      // Check if email already exists
-      const existingApplicant = await this.applicantRepository.findOne({ where: { email } });
+      console.log("Checking for existing applicant...");
+      const existingApplicant = await this.applicantRepository.findOne({ 
+        where: { email } 
+      });
+      
       if (existingApplicant) {
-        return response.status(400).json({ message: "Email already in use" });
+        console.log("Email already exists:", email);
+        return response.status(400).json({ 
+          message: "Email already in use" 
+        });
       }
-
-      const applicant = Object.assign(new Applicant(), {
+  
+      console.log("Creating new applicant...");
+      const applicant = this.applicantRepository.create({
         email,
-        password, // Note: In production, you should hash the password
+        password, // Note: Should be hashed in production
         firstName,
-        lastName,
-        createdAt: new Date().toISOString(),
+        lastName
       });
-
+  
+      console.log("Saving applicant...");
       const savedApplicant = await this.applicantRepository.save(applicant);
-      
-      // In a real app, you would generate a JWT token here
-      const token = "generated-jwt-token"; // Placeholder
-      
+      console.log("Applicant saved:", savedApplicant.id);
+  
       return response.status(201).json({
-        token,
-        user: savedApplicant,
+        success: true,
+        user: {
+          id: savedApplicant.id,
+          email: savedApplicant.email,
+          firstName: savedApplicant.firstName,
+          lastName: savedApplicant.lastName
+        }
       });
-    } catch (error) {
-      return response.status(500).json({ message: "Error creating applicant", error });
+  
+    } catch (error: unknown) {
+        console.error("Signup error:", error);
+        return response.status(500).json({ 
+          message: "Registration failed",
+          error: error instanceof Error ? error.message : 'Unknown error'
+        });
+      }
     }
-  }
+
 
   async signIn(request: Request, response: Response) {
     const { email, password } = request.body;

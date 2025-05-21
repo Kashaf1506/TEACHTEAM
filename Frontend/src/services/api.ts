@@ -1,17 +1,42 @@
-
 import axios from "axios";
 
 export const api = axios.create({
-  baseURL: "http://localhost:3001/api",
+  baseURL: "http://localhost:3001", // Removed /api to match your backend
 });
 
-// Applicant
 export interface Applicant {
   id: number;
-  email: string;
   firstName: string;
   lastName: string;
+  email: string;
   createdAt: string;
+}
+
+export interface Lecturer {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  createdAt: string;
+}
+
+export interface Course {
+  id: number;
+  name: string;
+  code: string;
+}
+
+export interface Application {
+  id: number;
+  role: string;
+  availability: string;
+  academicCreds: string;
+  appliedAt: string;
+}
+
+export interface Skill {
+  id: number;
+  name: string;
 }
 
 export const applicantApi = {
@@ -25,8 +50,18 @@ export const applicantApi = {
     return response.data;
   },
 
-  createApplicant: async (applicant: Partial<Applicant>) => {
-    const response = await api.post("/applicants", applicant);
+  signUpApplicant: async (applicant: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+  }) => {
+    const response = await api.post("/applicants/signup", applicant);
+    return response.data;
+  },
+
+  signInApplicant: async (credentials: { email: string; password: string }) => {
+    const response = await api.post("/applicants/signin", credentials);
     return response.data;
   },
 
@@ -39,26 +74,7 @@ export const applicantApi = {
     const response = await api.delete(`/applicants/${id}`);
     return response.data;
   },
-
-  signUpApplicant: async (data: { email: string; password: string; firstName: string; lastName: string }) => {
-    const response = await api.post("/applicants/signup", data);
-    return response.data;
-  },
-
-  signInApplicant: async (credentials: { email: string; password: string }) => {
-    const response = await api.post("/applicants/signin", credentials);
-    return response.data;
-  }
 };
-
-// Lecturer
-export interface Lecturer {
-  id: number;
-  email: string;
-  firstName: string;
-  lastName: string;
-  createdAt: string;
-}
 
 export const lecturerApi = {
   getAllLecturers: async () => {
@@ -71,8 +87,18 @@ export const lecturerApi = {
     return response.data;
   },
 
-  createLecturer: async (lecturer: Partial<Lecturer>) => {
-    const response = await api.post("/lecturers", lecturer);
+  signUpLecturer: async (lecturer: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+  }) => {
+    const response = await api.post("/lecturers/signup", lecturer);
+    return response.data;
+  },
+
+  signInLecturer: async (credentials: { email: string; password: string }) => {
+    const response = await api.post("/lecturers/signin", credentials);
     return response.data;
   },
 
@@ -85,24 +111,7 @@ export const lecturerApi = {
     const response = await api.delete(`/lecturers/${id}`);
     return response.data;
   },
-
-  signUpLecturer: async (data: { email: string; password: string; firstName: string; lastName: string }) => {
-    const response = await api.post("/lecturers/signup", data);
-    return response.data;
-  },
-
-  signInLecturer: async (credentials: { email: string; password: string }) => {
-    const response = await api.post("/lecturers/signin", credentials);
-    return response.data;
-  }
 };
-
-// Course
-export interface Course {
-  id: number;
-  name: string;
-  code: string;
-}
 
 export const courseApi = {
   getAllCourses: async () => {
@@ -128,17 +137,8 @@ export const courseApi = {
   deleteCourse: async (id: number) => {
     const response = await api.delete(`/courses/${id}`);
     return response.data;
-  }
+  },
 };
-
-// Application
-export interface Application {
-  id: number;
-  role: string;
-  availability: string;
-  academicCreds: string;
-  appliedAt: string;
-}
 
 export const applicationApi = {
   getAllApplications: async () => {
@@ -164,14 +164,8 @@ export const applicationApi = {
   deleteApplication: async (id: number) => {
     const response = await api.delete(`/applications/${id}`);
     return response.data;
-  }
+  },
 };
-
-// Skill
-export interface Skill {
-  id: number;
-  name: string;
-}
 
 export const skillApi = {
   getAllSkills: async () => {
@@ -197,10 +191,9 @@ export const skillApi = {
   deleteSkill: async (id: number) => {
     const response = await api.delete(`/skills/${id}`);
     return response.data;
-  }
+  },
 };
 
-// For relationships (simplified approach)
 export const relationshipApi = {
   assignLecturerToCourse: async (lecturerId: number, courseId: number) => {
     const response = await api.post("/lecturer-courses", { lecturerId, courseId });
@@ -208,7 +201,9 @@ export const relationshipApi = {
   },
 
   removeLecturerFromCourse: async (lecturerId: number, courseId: number) => {
-    const response = await api.delete(`/lecturer-courses?lecturerId=${lecturerId}&courseId=${courseId}`);
+    const response = await api.delete(
+      `/lecturer-courses?lecturerId=${lecturerId}&courseId=${courseId}`
+    );
     return response.data;
   },
 
@@ -218,7 +213,9 @@ export const relationshipApi = {
   },
 
   removeSkillFromApplication: async (applicationId: number, skillId: number) => {
-    const response = await api.delete(`/application-skills?applicationId=${applicationId}&skillId=${skillId}`);
+    const response = await api.delete(
+      `/application-skills?applicationId=${applicationId}&skillId=${skillId}`
+    );
     return response.data;
-  }
+  },
 };

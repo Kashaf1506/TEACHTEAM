@@ -28,4 +28,31 @@ router.delete("/applicants/:id", async (req, res) => {
   await applicantController.remove(req, res);
 });
 
+// Debug middleware for all applicant routes
+router.use((req, res, next) => {
+    console.log('\n=== APPLICANT ROUTE REQUEST ===');
+    console.log(`⏱️  ${new Date().toISOString()}`);
+    console.log(`🌐 ${req.method} ${req.originalUrl}`);
+    console.log('📌 Headers:', JSON.stringify(req.headers, null, 2));
+    console.log('📦 Body:', JSON.stringify(req.body, null, 2));
+    next();
+  });
+  
+  router.post("/signup", async (req, res) => {
+    console.log('\n=== APPLICANT SIGNUP PROCESS START ===');
+    try {
+      console.log('🔄 Processing through controller...');
+      await applicantController.signUp(req, res);
+    } catch (error) {
+      console.error('❌ UNHANDLED ROUTE ERROR:', error);
+      return res.status(500).json({
+        message: "Internal server error",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    } finally {
+      console.log('=== APPLICANT SIGNUP PROCESS END ===\n');
+    }
+  });
+  
+
 export default router;
