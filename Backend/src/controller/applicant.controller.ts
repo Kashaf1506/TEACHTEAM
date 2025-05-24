@@ -14,9 +14,9 @@ export class ApplicantController {
     const id = parseInt(request.params.id);
     const applicant = await this.applicantRepository.findOne({
       where: { id },
-      relations: ["applications"],
+      select: ['id', 'firstName', 'lastName', 'email', 'joinDate'] // Include joinDate
     });
-
+  
     if (!applicant) {
       return response.status(404).json({ message: "Applicant not found" });
     }
@@ -26,7 +26,7 @@ export class ApplicantController {
   async signUp(request: Request, response: Response) {
     console.log("Signup request received:", request.body);
     
-    const { email, password, firstName, lastName } = request.body;
+    const { email, password, firstName, lastName} = request.body;
   
     // Enhanced validation
     if (!email || !password || !firstName || !lastName) {
@@ -55,7 +55,8 @@ export class ApplicantController {
         email,
         password, // Note: Should be hashed in production
         firstName,
-        lastName
+        lastName,
+        joinDate: new Date() // Explicitly set join date
       });
   
       console.log("Saving applicant...");
@@ -80,7 +81,7 @@ export class ApplicantController {
         });
       }
     }
-
+    
 
     async signIn(request: Request, response: Response) {
         const { email, password } = request.body;

@@ -18,6 +18,9 @@ export class Applicant {
   @Column()
   lastName!: string;
 
+  @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  joinDate!: Date;
+
   @OneToMany(() => Application, (app) => app.applicant)
   applications!: Application[];
 }

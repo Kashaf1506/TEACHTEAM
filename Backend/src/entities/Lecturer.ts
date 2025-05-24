@@ -18,6 +18,9 @@ export class Lecturer {
   @Column()
   lastName!: string;
 
+  @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  joinDate!: Date;
+
   @OneToMany(() => LecturerCourse, (lc) => lc.lecturer)
   lecturerCourses!: LecturerCourse[];
 }

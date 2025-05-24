@@ -9,6 +9,8 @@ interface AuthResponse {
     firstName: string;
     lastName: string;
     email: string;
+    createdAt?: string;
+    joinDate?: string;
   };
 }
 
@@ -22,6 +24,7 @@ export default function SignInForm() {
   const [message, setMessage] = useState<{text: string, isError: boolean}>({text: '', isError: false});
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userFirstName, setUserFirstName] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,6 +42,21 @@ export default function SignInForm() {
 
       // Validate response structure
       if (response?.user?.id && response?.user?.email) {
+        // Store authentication token
+        localStorage.setItem('token', response.token || '');
+        
+        // Store complete user data for profile page
+        localStorage.setItem('currentUser', JSON.stringify({
+          id: response.user.id,
+          firstName: response.user.firstName,
+          lastName: response.user.lastName,
+          email: response.user.email,
+          joinDate: response.user.joinDate || response.user.createdAt,
+          role: userType === 'applicant' ? 'tutor' : 'lecturer'
+        }));
+
+        // Set first name for welcome message
+        setUserFirstName(response.user.firstName);
         setIsModalOpen(true);
       } else {
         throw new Error('Invalid server response');
@@ -60,7 +78,8 @@ export default function SignInForm() {
     } finally {
       setLoading(false);
     }
-  }
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setCredentials(prev => ({ ...prev, [name]: value }));
@@ -159,15 +178,7 @@ export default function SignInForm() {
                 type="submit" 
                 className="signin-button" 
                 disabled={loading}
-                style={{
-                  backgroundColor: '#4CAF50',
-                  color: 'white',
-                  padding: '10px 15px',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  opacity: loading ? 0.7 : 1
-                }}
+               
               >
                 {loading ? 'Signing In...' : 'Sign In'}
               </button>
@@ -187,7 +198,7 @@ export default function SignInForm() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#4CAF50',
+                color: 'Black',
                 marginTop: '1rem',
                 cursor: 'pointer',
                 textDecoration: 'underline'
@@ -220,21 +231,14 @@ export default function SignInForm() {
             maxWidth: '90%',
             textAlign: 'center'
           }}>
-            <h2 style={{ marginBottom: '1rem' }}>Welcome!</h2>
+            <h2 style={{ marginBottom: '1rem' }}>Welcome, {userFirstName}!</h2> {/* Added first name here */}
             {userType === 'applicant' ? (
               <>
                 <p style={{ marginBottom: '1.5rem' }}>Would you like to become a tutor?</p>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
                   <button
                     onClick={() => handleNavigation('/tutor-application')}
-                    style={{
-                      backgroundColor: '#2196F3',
-                      color: 'white',
-                      padding: '8px 16px',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer'
-                    }}
+                    className="signin-button"
                   >
                     Become a Tutor!
                   </button>
@@ -246,14 +250,7 @@ export default function SignInForm() {
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
                   <button
                     onClick={() => handleNavigation('/tutor-page')}
-                    style={{
-                      backgroundColor: '#607D8B',
-                      color: 'white',
-                      padding: '8px 16px',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer'
-                    }}
+                    className="signin-button"
                   >
                     View Applicants
                   </button>

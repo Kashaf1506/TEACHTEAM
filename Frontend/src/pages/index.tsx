@@ -5,30 +5,91 @@ import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import Link from 'next/link';
 import Image from 'next/image';
+import { lecturerApi, applicantApi } from '../services/api';
+
+interface AuthResponse {
+  token: string;
+  user: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role?: string;
+  };
+}
 
 const Home: React.FC = () => {
   const router = useRouter();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
-    const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
-    const role = localStorage.getItem('userRole');
+    const checkAuth = async () => {
+      try {
+        // Get token from localStorage (set during sign-in)
+        const token = localStorage.getItem('token');
+        
+        if (!token) {
+          setIsLoading(false);
+          return;
+        }
 
-    setIsLoggedIn(loggedIn);
-    setUserRole(role);
+        // First try to verify as lecturer
+        try {
+          const response = await fetch('http://localhost:3001/lecturers/me', {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          
+          if (response.ok) {
+            setUserRole('lecturer');
+            setIsLoading(false);
+            return;
+          }
+        } catch (lecturerError) {
+          console.log('Not a lecturer, checking if applicant...');
+        }
 
-    if (!loggedIn) {
-      router.push('/sign-in');
-    }
-  }, [router]);
+        // Then try to verify as applicant
+        try {
+          const response = await fetch('http://localhost:3001/applicants/me', {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          
+          if (response.ok) {
+            setUserRole('tutor');
+            setIsLoading(false);
+            return;
+          }
+        } catch (applicantError) {
+          console.log('Not authenticated as either role');
+        }
 
-  if (!isLoggedIn) return null;
+        // If neither worked, clear token and show public view
+        localStorage.removeItem('token');
+        setIsLoading(false);
+        
+      } catch (error) {
+        console.error('Error checking auth:', error);
+        setIsLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  if (isLoading) {
+    return <div className="loading-container">Loading...</div>;
+  }
 
   return (
     <div className="homepage-container">
       <Header />
-      <Navbar />
+      {/* @ts-ignore */}
+      <Navbar userRole={userRole} />
 
       <main className="homepage-main">
         <section>
@@ -49,7 +110,7 @@ const Home: React.FC = () => {
             <div className="info-boxes-side">
               {userRole === 'tutor' && (
                 <div className="info-box">
-                  <h3 className="info-box-title">For Applicants</h3>
+                  <h3 className="info-box-title">For Tutors</h3>
                   <p className="info-box-description">
                     Are you looking to become a tutor? Fill out the form and submit your details to apply.
                   </p>

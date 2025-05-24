@@ -16,14 +16,16 @@ export class LecturerController {
     const id = parseInt(request.params.id);
     const lecturer = await this.lecturerRepository.findOne({
       where: { id },
-      relations: ["courses"],
+      select: ['id', 'firstName', 'lastName', 'email', 'joinDate'] // Include joinDate
     });
-
+  
     if (!lecturer) {
       return response.status(404).json({ message: "Lecturer not found" });
     }
     return response.json(lecturer);
   }
+
+  
 
   async signUp(request: Request, response: Response) {
     const { email, password, firstName, lastName } = request.body;
@@ -53,7 +55,7 @@ export class LecturerController {
         password, // Note: In production, you should hash the password
         firstName,
         lastName,
-        createdAt: new Date().toISOString(),
+        joinDate: new Date()
       });
 
       const savedLecturer = await this.lecturerRepository.save(lecturer);

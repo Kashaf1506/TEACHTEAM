@@ -9,7 +9,7 @@ export interface Applicant {
   firstName: string;
   lastName: string;
   email: string;
-  createdAt: string;
+  joinDate: string;
 }
 
 export interface Lecturer {
@@ -17,7 +17,7 @@ export interface Lecturer {
   firstName: string;
   lastName: string;
   email: string;
-  createdAt: string;
+  joinDate: string;
 }
 
 export interface Course {
@@ -39,11 +39,30 @@ export interface Skill {
   name: string;
 }
 
+export interface ApplicantProfile {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  joinDate: string;
+  applications?: any[]; // Add this if needed
+}
+
+export interface LecturerProfile {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  joinDate: string;
+  courses?: any[]; // Add this if needed
+}
+
 export const applicantApi = {
   getAllApplicants: async () => {
     const response = await api.get("/applicants");
     return response.data;
   },
+
 
   getApplicantById: async (id: number) => {
     const response = await api.get(`/applicants/${id}`);
@@ -73,7 +92,8 @@ export const applicantApi = {
   deleteApplicant: async (id: number) => {
     const response = await api.delete(`/applicants/${id}`);
     return response.data;
-  },
+  }
+  
 };
 
 export const lecturerApi = {
@@ -111,6 +131,13 @@ export const lecturerApi = {
     const response = await api.delete(`/lecturers/${id}`);
     return response.data;
   },
+
+  getLecturerProfile: async (id: number): Promise<LecturerProfile> => {
+    const response = await api.get<LecturerProfile>(`/lecturers/${id}`);
+    return response.data;
+  },
+  
+
 };
 
 export const courseApi = {

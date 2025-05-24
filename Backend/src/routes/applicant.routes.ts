@@ -12,6 +12,8 @@ router.get("/applicants/:id", async (req, res) => {
   await applicantController.one(req, res);
 });
 
+  
+
 router.post("/applicants/signup", async (req, res) => {
   await applicantController.signUp(req, res);
 });

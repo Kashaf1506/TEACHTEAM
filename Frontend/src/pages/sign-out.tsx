@@ -11,7 +11,7 @@ const SignOut: React.FC = () => {
     const timer = setTimeout(() => {
       setIsLoggedIn(false); 
       router.push('/sign-in'); 
-    }, 2000); // 2 seconds delay for the sign-out process
+    }, 1000); // 2 seconds delay for the sign-out process
 
     return () => clearTimeout(timer); 
   }, [setIsLoggedIn, router]);
