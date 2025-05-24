@@ -27,7 +27,7 @@ router.use((req, res, next) => {
       console.log('=== LECTURER SIGNUP PROCESS END ===\n');
     }
   });
-  
+
 router.get("/lecturers", async (req, res) => {
   await lecturerController.all(req, res);
 });
@@ -40,10 +40,24 @@ router.post("/lecturers/signup", async (req, res) => {
   await lecturerController.signUp(req, res);
 });
 
-router.post("/lecturers/signin", async (req, res) => {
-  await lecturerController.signIn(req, res);
-});
 
+router.post("/signin", async (req, res) => {
+    console.log('\n=== LECTURER SIGNIN ROUTE START ===');
+    try {
+      console.log('🔄 Processing through controller...');
+      await lecturerController.signIn(req, res);
+    } catch (error) {
+      console.error('❌ UNHANDLED ROUTE ERROR:', error);
+      return res.status(500).json({
+        message: "Internal server error",
+        error: error instanceof Error ? error.message : 'Unknown error',
+        debug: { routeError: true }
+      });
+    } finally {
+      console.log('=== LECTURER SIGNIN ROUTE END ===\n');
+    }
+  });
+  
 router.put("/lecturers/:id", async (req, res) => {
   await lecturerController.update(req, res);
 });

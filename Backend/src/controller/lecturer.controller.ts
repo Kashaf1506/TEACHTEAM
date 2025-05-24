@@ -72,35 +72,67 @@ export class LecturerController {
 
   async signIn(request: Request, response: Response) {
     const { email, password } = request.body;
+    
+    console.log('\n=== LECTURER SIGNIN PROCESS START ===');
+    console.log('⏱️ Timestamp:', new Date().toISOString());
+    console.log('📩 Request body:', { email, password: password ? '*****' : 'MISSING' });
 
     if (!email || !password) {
+      console.log('❌ Validation failed - email or password missing');
       return response.status(400).json({ message: "Email and password are required" });
     }
 
     try {
+      console.log('🔍 Searching for lecturer with email:', email);
       const lecturer = await this.lecturerRepository.findOne({ where: { email } });
-      
+
       if (!lecturer) {
-        return response.status(404).json({ message: "Lecturer not found" });
+        console.log('❌ No lecturer found with email:', email);
+        return response.status(404).json({ 
+          message: "Lecturer not found. Please check your email or sign up.",
+          debug: { attemptedEmail: email }
+        });
       }
 
+      console.log('🔑 Lecturer found, verifying password...');
       // In production, you would compare hashed passwords
       if (lecturer.password !== password) {
-        return response.status(401).json({ message: "Invalid credentials" });
+        console.log('❌ Password verification failed');
+        return response.status(401).json({ 
+          message: "Invalid credentials",
+          debug: { emailExists: true }
+        });
       }
 
+      console.log('✅ Authentication successful for lecturer:', lecturer.id);
       // Generate token (placeholder)
       const token = "generated-jwt-token";
       
+      console.log('📤 Sending success response');
       return response.json({
         token,
-        user: lecturer,
+        user: {
+          id: lecturer.id,
+          firstName: lecturer.firstName,
+          lastName: lecturer.lastName,
+          email: lecturer.email
+        },
+        debug: { authSuccessful: true }
       });
     } catch (error) {
-      return response.status(500).json({ message: "Error signing in", error });
+      console.error('🔥 SIGNIN ERROR:', error);
+      return response.status(500).json({ 
+        message: "Error signing in", 
+        error: error instanceof Error ? error.message : 'Unknown error',
+        debug: { errorOccurred: true }
+      });
+    } finally {
+      console.log('=== LECTURER SIGNIN PROCESS END ===\n');
     }
   }
 
+
+    
   async update(request: Request, response: Response) {
     const id = parseInt(request.params.id);
     const { firstName, lastName, email } = request.body;

@@ -2,6 +2,16 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { applicantApi, lecturerApi } from '../services/api';
 
+interface AuthResponse {
+  token?: string;
+  user: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+}
+
 export default function SignInForm() {
   const router = useRouter();
   const [credentials, setCredentials] = useState({
@@ -10,31 +20,47 @@ export default function SignInForm() {
   });
   const [userType, setUserType] = useState<'applicant' | 'lecturer'>('applicant');
   const [message, setMessage] = useState<{text: string, isError: boolean}>({text: '', isError: false});
-  const [isLoading, setIsLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    setLoading(true);
     setMessage({text: '', isError: false});
 
     try {
-      if (userType === 'applicant') {
-        await applicantApi.signInApplicant(credentials);
+      // Make API call based on user type
+      const apiResponse = userType === 'applicant'
+        ? await applicantApi.signInApplicant(credentials)
+        : await lecturerApi.signInLecturer(credentials);
+
+      // Type assertion after verifying response
+      const response = apiResponse as AuthResponse;
+
+      // Validate response structure
+      if (response?.user?.id && response?.user?.email) {
+        setIsModalOpen(true);
       } else {
-        await lecturerApi.signInLecturer(credentials);
+        throw new Error('Invalid server response');
+      }
+    } catch (error: any) {
+      let errorMessage = 'Login failed. Please try again.';
+      
+      if (error.response) {
+        if (error.response.status === 404) {
+          errorMessage = 'Account not found. Please check your email or sign up.';
+        } else if (error.response.status === 401) {
+          errorMessage = 'Incorrect password. Please try again.';
+        } else if (error.response.data?.message) {
+          errorMessage = error.response.data.message;
+        }
       }
       
-      setIsModalOpen(true);
-      setMessage({text: '', isError: false});
-    } catch (error: any) {
-      const errorMessage = error.response?.data?.message || 'Login failed';
       setMessage({text: errorMessage, isError: true});
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
-  };
-
+  }
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setCredentials(prev => ({ ...prev, [name]: value }));
@@ -66,9 +92,9 @@ export default function SignInForm() {
           }}
         >
           <div style={{ marginBottom: '1rem' }}>
-          <header className="header">
-      <h1 className="header-title">TEACHTEAM </h1>
-    </header>
+            <header className="header">
+              <h1 className="header-title">TEACHTEAM</h1>
+            </header>
           </div>
 
           <div
@@ -129,18 +155,44 @@ export default function SignInForm() {
                 </div>
               </div>
 
-              <button type="submit" className="signin-button" disabled={isLoading}>
-                {isLoading ? 'Signing In...' : 'Sign In'}
+              <button 
+                type="submit" 
+                className="signin-button" 
+                disabled={loading}
+                style={{
+                  backgroundColor: '#4CAF50',
+                  color: 'white',
+                  padding: '10px 15px',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  opacity: loading ? 0.7 : 1
+                }}
+              >
+                {loading ? 'Signing In...' : 'Sign In'}
               </button>
             </form>
 
             {message.text && (
-              <p className={`signin-message ${message.isError ? 'error' : ''}`}>
+              <p style={{ 
+                color: message.isError ? 'red' : 'green',
+                marginTop: '1rem'
+              }}>
                 {message.text}
               </p>
             )}
 
-            <button className="sign-up-button2" onClick={() => router.push('/sign-up')}>
+            <button 
+              onClick={() => router.push('/sign-up')}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#4CAF50',
+                marginTop: '1rem',
+                cursor: 'pointer',
+                textDecoration: 'underline'
+              }}
+            >
               Don't have an account? Sign Up
             </button>
           </div>
@@ -148,16 +200,41 @@ export default function SignInForm() {
       </div>
 
       {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h2>Welcome!</h2>
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            padding: '2rem',
+            borderRadius: '8px',
+            width: '400px',
+            maxWidth: '90%',
+            textAlign: 'center'
+          }}>
+            <h2 style={{ marginBottom: '1rem' }}>Welcome!</h2>
             {userType === 'applicant' ? (
               <>
-                <p>Would you like to become a tutor?</p>
-                <div className="modal-buttons">
+                <p style={{ marginBottom: '1.5rem' }}>Would you like to become a tutor?</p>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
                   <button
                     onClick={() => handleNavigation('/tutor-application')}
-                    className="modal-button blue"
+                    style={{
+                      backgroundColor: '#2196F3',
+                      color: 'white',
+                      padding: '8px 16px',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer'
+                    }}
                   >
                     Become a Tutor!
                   </button>
@@ -165,11 +242,18 @@ export default function SignInForm() {
               </>
             ) : (
               <>
-                <p>You can view applicants now</p>
-                <div className="modal-buttons">
+                <p style={{ marginBottom: '1.5rem' }}>You can view applicants now</p>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
                   <button
                     onClick={() => handleNavigation('/tutor-page')}
-                    className="modal-button gray"
+                    style={{
+                      backgroundColor: '#607D8B',
+                      color: 'white',
+                      padding: '8px 16px',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer'
+                    }}
                   >
                     View Applicants
                   </button>

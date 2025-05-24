@@ -16,9 +16,22 @@ router.post("/applicants/signup", async (req, res) => {
   await applicantController.signUp(req, res);
 });
 
-router.post("/applicants/signin", async (req, res) => {
-  await applicantController.signIn(req, res);
-});
+router.post("/signin", async (req, res) => {
+    console.log('\n=== APPLICANT SIGNIN ROUTE START ===');
+    try {
+      console.log('🔄 Processing through controller...');
+      await applicantController.signIn(req, res);
+    } catch (error) {
+      console.error('❌ UNHANDLED ROUTE ERROR:', error);
+      return res.status(500).json({
+        message: "Internal server error",
+        error: error instanceof Error ? error.message : 'Unknown error',
+        debug: { routeError: true }
+      });
+    } finally {
+      console.log('=== APPLICANT SIGNIN ROUTE END ===\n');
+    }
+  });
 
 router.put("/applicants/:id", async (req, res) => {
   await applicantController.update(req, res);
