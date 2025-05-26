@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
+import { lecturerApi, applicantApi, ApplicantProfile, LecturerProfile } from '../services/api';
 
 interface UserProfile {
   id: number;
@@ -22,17 +23,28 @@ export default function ProfilePage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        // Get user data from localStorage (set during sign-in)
         const userData = localStorage.getItem('currentUser');
-        
         if (!userData) {
           router.push('/sign-in');
           return;
         }
-
+  
         const parsedUser = JSON.parse(userData);
-        const joinDate = new Date(parsedUser.joinDate || parsedUser.createdAt).toLocaleDateString();
         
+        // Use the joinDate from localStorage directly
+        let joinDate = 'Unknown date';
+        if (parsedUser.joinDate) {
+          try {
+            joinDate = new Date(parsedUser.joinDate).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric'
+            });
+          } catch (e) {
+            console.warn('Error formatting date:', e);
+          }
+        }
+  
         setProfile({
           id: parsedUser.id,
           firstName: parsedUser.firstName,
@@ -41,7 +53,7 @@ export default function ProfilePage() {
           joinDate: joinDate,
           role: parsedUser.role || (parsedUser.email.includes('@tutor.') ? 'tutor' : 'lecturer')
         });
-
+  
       } catch (err) {
         setError('Failed to load profile');
         console.error(err);
@@ -49,7 +61,7 @@ export default function ProfilePage() {
         setLoading(false);
       }
     };
-
+  
     fetchProfile();
   }, [router]);
 
@@ -85,26 +97,6 @@ export default function ProfilePage() {
               <span className="label">Member Since:</span>
               <span>{profile.joinDate}</span>
             </div>
-          </div>
-
-          <div className="profile-actions">
-            {profile.role === 'tutor' && (
-              <button 
-                onClick={() => router.push('/tutor-application')}
-                className="action-button"
-              >
-                View My Applications
-              </button>
-            )}
-            
-            {profile.role === 'lecturer' && (
-              <button 
-                onClick={() => router.push('/tutor-page')}
-                className="action-button"
-              >
-                View Applicants
-              </button>
-            )}
           </div>
         </div>
       </main>
@@ -155,6 +147,7 @@ export default function ProfilePage() {
         .action-button {
           background: #;
           color: white;
+          background: #6a561a;
           border: none;
           padding: 0.75rem 1.5rem;
           border-radius: 4px;
@@ -163,7 +156,7 @@ export default function ProfilePage() {
           transition: background-color 0.2s;
         }
         .action-button:hover {
-          background: #45a049;
+          background: #574511;
         }
         .loading, .error {
           text-align: center;

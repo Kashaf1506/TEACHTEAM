@@ -128,7 +128,8 @@ export class ApplicantController {
               id: applicant.id,
               firstName: applicant.firstName,
               lastName: applicant.lastName,
-              email: applicant.email
+              email: applicant.email,
+              joinDate: applicant.joinDate.toISOString() // Ensure this is included
             },
             debug: { authSuccessful: true }
           });

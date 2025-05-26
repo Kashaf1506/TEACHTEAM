@@ -92,7 +92,9 @@ export const applicantApi = {
   deleteApplicant: async (id: number) => {
     const response = await api.delete(`/applicants/${id}`);
     return response.data;
-  }
+  },
+  
+  
   
 };
 
@@ -132,10 +134,6 @@ export const lecturerApi = {
     return response.data;
   },
 
-  getLecturerProfile: async (id: number): Promise<LecturerProfile> => {
-    const response = await api.get<LecturerProfile>(`/lecturers/${id}`);
-    return response.data;
-  },
   
 
 };
