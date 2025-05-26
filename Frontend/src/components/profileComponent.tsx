@@ -75,98 +75,201 @@ export default function ProfilePage() {
       <Navbar />
       <main className="profile-content">
         <div className="profile-card">
-          <h1>Welcome, {profile.firstName}!</h1>
+          <div className="profile-header">
+            <h1 className="welcome-message">Welcome back, {profile.firstName}!</h1>
+            <div className="role-badge">
+              {profile.role === 'tutor' ? '🎓 Tutor' : '👨‍🏫 Lecturer'}
+            </div>
+          </div>
           
           <div className="profile-details">
-            <div className="detail-row">
-              <span className="label">Name:</span>
-              <span>{profile.firstName} {profile.lastName}</span>
+            <div className="detail-card">
+              <div className="detail-row">
+                <span className="label">Full Name</span>
+                <span className="value">{profile.firstName} {profile.lastName}</span>
+              </div>
+              
+              <div className="detail-row">
+                <span className="label">Email Address</span>
+                <span className="value">{profile.email}</span>
+              </div>
+              
+              <div className="detail-row">
+                <span className="label">Account Type</span>
+                <span className="value">{profile.role === 'tutor' ? 'Tutor Account' : 'Lecturer Account'}</span>
+              </div>
+              
+              <div className="detail-row">
+                <span className="label">Member Since</span>
+                <span className="value">{profile.joinDate}</span>
+              </div>
             </div>
             
-            <div className="detail-row">
-              <span className="label">Email:</span>
-              <span>{profile.email}</span>
-            </div>
-            
-            <div className="detail-row">
-              <span className="label">Role:</span>
-              <span>{profile.role === 'tutor' ? 'Tutor' : 'Lecturer'}</span>
-            </div>
-            
-            <div className="detail-row">
-              <span className="label">Member Since:</span>
-              <span>{profile.joinDate}</span>
-            </div>
           </div>
         </div>
       </main>
-
+  
       <Footer />
-
+  
       <style jsx>{`
         .profile-container {
           min-height: 100vh;
           display: flex;
           flex-direction: column;
-          background: #f5f5f5;
+          background-color: #f8f5ee;
         }
+        
         .profile-content {
           flex: 1;
           padding: 2rem;
           display: flex;
           justify-content: center;
-          align-items: center;
+          align-items: flex-start;
         }
+        
         .profile-card {
           background: white;
-          border-radius: 8px;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-          padding: 2rem;
+          border-radius: 12px;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+          padding: 2.5rem;
           width: 100%;
-          max-width: 600px;
+          max-width: 700px;
+          border: 1px solid #e0d6c2;
         }
-        .profile-details {
-          margin: 2rem 0;
+        
+        .profile-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 2rem;
+          padding-bottom: 1.5rem;
+          border-bottom: 1px solid #e0d6c2;
         }
+        
+        .welcome-message {
+          font-size: 1.8rem;
+          color: #6a561a;
+          margin: 0;
+          font-weight: 600;
+        }
+        
+        .role-badge {
+          background-color: #f0e9d9;
+          color: #6a561a;
+          padding: 0.5rem 1rem;
+          border-radius: 20px;
+          font-size: 0.9rem;
+          font-weight: 500;
+        }
+        
+        .detail-card {
+          background-color: #faf8f3;
+          border-radius: 8px;
+          padding: 1.5rem;
+          margin-bottom: 2rem;
+          border: 1px solid #e0d6c2;
+        }
+        
         .detail-row {
           display: flex;
-          margin-bottom: 1rem;
-          padding: 0.5rem 0;
-          border-bottom: 1px solid #eee;
+          margin-bottom: 1.2rem;
+          padding: 0.8rem 0;
+          border-bottom: 1px solid #e8e1d1;
         }
+        
+        .detail-row:last-child {
+          border-bottom: none;
+          margin-bottom: 0;
+        }
+        
         .label {
-          font-weight: bold;
-          width: 150px;
-          color: #555;
+          font-weight: 600;
+          width: 180px;
+          color: #6a561a;
+          font-size: 0.95rem;
         }
+        
+        .value {
+          flex: 1;
+          color: #333;
+          font-weight: 500;
+        }
+        
         .profile-actions {
-          margin-top: 2rem;
           display: flex;
           gap: 1rem;
+          flex-wrap: wrap;
         }
+        
         .action-button {
-          background: #;
-          color: white;
-          background: #6a561a;
           border: none;
-          padding: 0.75rem 1.5rem;
-          border-radius: 4px;
+          padding: 0.8rem 1.8rem;
+          border-radius: 6px;
           cursor: pointer;
           font-size: 1rem;
-          transition: background-color 0.2s;
+          font-weight: 500;
+          transition: all 0.2s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
         }
-        .action-button:hover {
-          background: #574511;
+        
+        .action-button.primary {
+          background-color: #6a561a;
+          color: white;
         }
+        
+        .action-button.primary:hover {
+          background-color: #574511;
+          transform: translateY(-1px);
+        }
+        
+        .action-button.secondary {
+          background-color: #f0e9d9;
+          color: #6a561a;
+          border: 1px solid #d4c9a8;
+        }
+        
+        .action-button.secondary:hover {
+          background-color: #e0d6c2;
+        }
+        
         .loading, .error {
           text-align: center;
           padding: 2rem;
           font-size: 1.2rem;
         }
+        
         .error {
           color: #d32f2f;
+        }
+        
+        @media (max-width: 768px) {
+          .profile-card {
+            padding: 1.5rem;
+          }
+          
+          .profile-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+          }
+          
+          .detail-row {
+            flex-direction: column;
+            gap: 0.5rem;
+          }
+          
+          .label {
+            width: 100%;
+          }
+          
+          .profile-actions {
+            flex-direction: column;
+          }
         }
       `}</style>
     </div>
   );
-}
+ }
