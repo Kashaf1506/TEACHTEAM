@@ -55,6 +55,31 @@ export default function SignInForm() {
           role: userType === 'applicant' ? 'tutor' : 'lecturer'
         }));
 
+        localStorage.setItem('currentUser', JSON.stringify({
+          id: response.user.id, // THIS IS CRUCIAL
+          firstName: response.user.firstName,
+          lastName: response.user.lastName,
+          email: response.user.email,
+          role: userType
+        }));
+        
+
+        // In your handleSubmit function in SignInForm.tsx
+if (response?.user?.id && response?.user?.email) {
+  // Store authentication token
+  localStorage.setItem('token', response.token || '');
+  
+  // Store complete user data for profile page - ONLY ONCE
+  localStorage.setItem('currentUser', JSON.stringify({
+    id: response.user.id,
+    firstName: response.user.firstName,
+    lastName: response.user.lastName,
+    email: response.user.email,
+    joinDate: response.user.joinDate || response.user.createdAt || new Date().toISOString(), // Always store a valid date
+    role: userType === 'applicant' ? 'tutor' : 'lecturer'
+  }));
+
+}
         // Set first name for welcome message
         setUserFirstName(response.user.firstName);
         setIsModalOpen(true);

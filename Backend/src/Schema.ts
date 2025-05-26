@@ -6,7 +6,7 @@ export const typeDefs = gql`
     email: String!
     firstName: String!
     lastName: String!
-    createdAt: String!
+    joinDate: String!
     applications: [Application!]!
   }
 
@@ -15,7 +15,7 @@ export const typeDefs = gql`
     email: String!
     firstName: String!
     lastName: String!
-    createdAt: String!
+    joinDate!: String!
     courses: [Course!]!
   }
 

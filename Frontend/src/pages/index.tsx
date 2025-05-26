@@ -90,11 +90,11 @@ const Home: React.FC = () => {
       <Header />
       {/* @ts-ignore */}
       <Navbar userRole={userRole} />
-
+  
       <main className="homepage-main">
         <section>
           <h2 className="homepage-section-header">Welcome to TeachTeam!</h2>
-
+  
           <div className="homepage-hero-section">
             <div className="image-wrapper">
               <Image
@@ -106,36 +106,56 @@ const Home: React.FC = () => {
                 priority
               />
             </div>
-
-            <div className="info-boxes-side">
-              {userRole === 'tutor' && (
-                <div className="info-box">
-                  <h3 className="info-box-title">For Tutors</h3>
+  
+            <div className="info-boxes-container">
+              <div className="info-boxes-side">
+                {/* Website Description Box */}
+                <div className="info-box description-box">
+                  <h3 className="info-box-title">About TeachTeam</h3>
                   <p className="info-box-description">
-                    Are you looking to become a tutor? Fill out the form and submit your details to apply.
+                    TeachTeam connects passionate tutors with university lecturers looking for teaching assistance. 
+                    Our platform simplifies the process of finding qualified tutors for specific courses and subjects.
+                    {userRole === 'tutor' && (
+                      <> As a tutor, you can apply for available positions and showcase your expertise to potential supervisors.</>
+                    )}
+                    {userRole === 'lecturer' && (
+                      <> As a lecturer, you can browse tutor applications and select the best candidates for your courses.</>
+                    )}
+                    {!userRole && (
+                      <> Sign up as either a tutor or lecturer to get started with our matching platform.</>
+                    )}
                   </p>
-                  <Link href="/tutor-application">
-                    <button className="info-box-button">Become a tutor!</button>
-                  </Link>
                 </div>
-              )}
-
-              {userRole === 'lecturer' && (
-                <div className="info-box">
-                  <h3 className="info-box-title">For Lecturers</h3>
-                  <p className="info-box-description">
-                    Looking for a tutor? Browse applicants and select the one that fits your requirements.
-                  </p>
-                  <Link href="/tutor-page">
-                    <button className="info-box-button">View applicants</button>
-                  </Link>
-                </div>
-              )}
+  
+                {userRole === 'tutor' && (
+                  <div className="info-box">
+                    <h3 className="info-box-title">For Tutors</h3>
+                    <p className="info-box-description">
+                      Are you looking to become a tutor? Fill out the form and submit your details to apply.
+                    </p>
+                    <Link href="/tutor-application">
+                      <button className="info-box-button">Become a tutor!</button>
+                    </Link>
+                  </div>
+                )}
+  
+                {userRole === 'lecturer' && (
+                  <div className="info-box">
+                    <h3 className="info-box-title">For Lecturers</h3>
+                    <p className="info-box-description">
+                      Looking for a tutor? Browse applicants and select the one that fits your requirements.
+                    </p>
+                    <Link href="/tutor-page">
+                      <button className="info-box-button">View applicants</button>
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </section>
       </main>
-
+  
       <Footer />
     </div>
   );

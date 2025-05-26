@@ -92,7 +92,20 @@ export const applicantApi = {
   deleteApplicant: async (id: number) => {
     const response = await api.delete(`/applicants/${id}`);
     return response.data;
-  }
+  },
+
+  getApplicantProfile: async (id: number): Promise<ApplicantProfile> => {
+    const response = await api.get(`/applicants/${id}`);
+    return {
+      id: response.data.id,
+      firstName: response.data.firstName,
+      lastName: response.data.lastName,
+      email: response.data.email,
+      joinDate: response.data.joinDate
+    };
+  },
+  
+  
   
 };
 
@@ -132,10 +145,11 @@ export const lecturerApi = {
     return response.data;
   },
 
-  getLecturerProfile: async (id: number): Promise<LecturerProfile> => {
-    const response = await api.get<LecturerProfile>(`/lecturers/${id}`);
-    return response.data;
-  },
+  // For lecturers
+getLecturerProfile: async (id: number): Promise<LecturerProfile> => {
+  const response = await api.get<LecturerProfile>(`/lecturers/${id}`);
+  return response.data; // Return the data property from the response
+},
   
 
 };
