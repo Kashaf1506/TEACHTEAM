@@ -1,184 +1,264 @@
-// importing React stuff and Next.js router for page navigation
-import React, { useState } from 'react';
-import { useRouter } from 'next/router';
 
-// bringing in our layout components (these are custom-made)
+// pages/tutor-application.tsx
+
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import Header from '../components/Header';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { api, Course, Skill } from '../services/api';
 
-// defining the shape of our form — just a TypeScript type for clean state
-type TutorFormData = {
+type FormData = {
   name: string;
-  role: string;
-  course: string;
+  role: 'TUTOR' | 'LAB_ASSISTANT';
+  courseCodes: string;    // comma-separated
   previousRoles: string;
-  availability: string;
-  skills: string;
+  availability: 'Full-time' | 'Part-time';
+  skillNames: string;     // comma-separated
   credentials: string;
 };
 
-// main component for the tutor application page
-const TutorApplication: React.FC = () => {
-  const router = useRouter(); // for redirecting after form submission
-
-  // setting up initial form state — all empty to start with
-  const [formData, setFormData] = useState<TutorFormData>({
+export default function TutorApplicationPage() {
+  const router = useRouter();
+  const [form, setForm] = useState<FormData>({
     name: '',
-    role: '',
-    course: '',
+    role: 'TUTOR',
+    courseCodes: '',
     previousRoles: '',
-    availability: '',
-    skills: '',
+    availability: 'Full-time',
+    skillNames: '',
     credentials: '',
   });
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [loading, setLoading] = useState({ courses: true, skills: true });
+  const [submitting, setSubmitting] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
-  // hardcoded list of courses to choose from
-  const courses = [
-    { code: 'COSC1234', name: 'Full Stack Development' },
-    { code: 'COSC2345', name: 'Data Structures' },
-    { code: 'COSC3456', name: 'Machine Learning' },
-  ];
+  // Load courses & skills on mount
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await api.get<Course[]>('/courses');
+        setCourses(res.data);
+      } catch {
+        alert('Could not load courses');
+      } finally {
+        setLoading(l => ({ ...l, courses: false }));
+      }
+    })();
+    (async () => {
+      try {
+        const res = await api.get<Skill[]>('/skills');
+        setSkills(res.data);
+      } catch {
+        alert('Could not load skills');
+      } finally {
+        setLoading(l => ({ ...l, skills: false }));
+      }
+    })();
+  }, []);
 
-  // whenever any input changes, update the form state
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setForm(f => ({ ...f, [name]: value } as FormData));
   };
 
-  // some quick validation checks before allowing submission
-  const validateForm = () => {
-    const courseCodePattern = /^COSC\d{4}$/; // making sure the course code is legit
-    if (!courseCodePattern.test(formData.course)) {
-      alert('Course code must match COSCxxxx format.');
-      return false;
-    }
-    if (!['Full-time', 'Part-time'].includes(formData.availability)) {
-      alert('Availability must be either Full-time or Part-time.');
-      return false;
-    }
+  const validate = () => {
+    if (!form.name.trim())         { alert('Enter your name'); return false; }
+    if (!form.courseCodes.trim())  { alert('Enter at least one course code'); return false; }
+    if (!form.credentials.trim())  { alert('Enter your credentials'); return false; }
     return true;
   };
 
-  // what happens when the form gets submitted
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault(); // stops page from reloading
-    if (!validateForm()) return; // don't move on unless form is valid
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setSubmitting(true);
 
-    // grab whatever’s already stored in localStorage (previous apps)
-    const existing = JSON.parse(localStorage.getItem('tutorApplicationList') || '[]');
-    const updated = [...existing, formData]; // add new form data to that list
-    localStorage.setItem('tutorApplicationList', JSON.stringify(updated)); // save back to localStorage
+    // split & normalize course codes
+    const codes = form.courseCodes
+      .split(',')
+      .map(s => s.trim().toUpperCase())
+      .filter(Boolean);
 
-    alert('Application submitted successfully!');
-    router.push('/tutor-page'); // redirect to the tutor list page or success page
+    // enforce COSCxxxx
+    const invalid = codes.filter(c => !/^COSC\d{4}$/.test(c));
+    if (invalid.length) {
+      alert(`Invalid course codes: ${invalid.join(', ')}`);
+      setSubmitting(false);
+      return;
+    }
+
+    // auto-create new courses
+    for (const code of codes) {
+      if (!courses.find(c => c.code === code)) {
+        await api.post('/courses', { code, name: code });
+      }
+    }
+    // re-fetch courses
+    const updated = await api.get<Course[]>('/courses');
+    setCourses(updated.data);
+
+    const courseIds = codes.map(code =>
+      updated.data.find(c => c.code === code)!.id
+    );
+
+    // map skill names → ids
+    const names = form.skillNames
+      .split(',')
+      .map(s => s.trim().toLowerCase())
+      .filter(Boolean);
+    const skillIds = names
+      .map(n => skills.find(s => s.name.toLowerCase() === n))
+      .filter((s): s is Skill => !!s)
+      .map(s => s.id);
+
+    try {
+      const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      await Promise.all(
+        courseIds.map(courseId =>
+          api.post('/applications', {
+            applicantId: user.id,
+            courseId,
+            role: form.role,
+            availability: form.availability,
+            academicCreds: form.credentials,
+            previousRoles: form.previousRoles,
+            skillIds,
+          })
+        )
+      );
+      // show our custom modal
+      setShowModal(true);
+    } catch (err: any) {
+      alert(err.message || 'Submission failed');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  // what we actually render on screen
+  if (loading.courses || loading.skills) {
+    return <p className="loading">Loading…</p>;
+  }
+
   return (
-    <div>
+    <div style={{ minHeight:'100vh', display:'flex', flexDirection:'column' }}>
       <Header />
       <Navbar />
-      <main className="tutor-main">
-        <h2 className="tutor-title">Tutor Application</h2>
 
-        <div className="tutor-flex-layout">
-          {/* the actual form, with labels + inputs for each piece of info */}
-          <form onSubmit={handleSubmit} className="tutor-form">
-            <label className="tutor-label">Full Name</label>
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              className="tutor-input"
-              required
-            />
+      <main style={{ flex:1, padding:'2rem', maxWidth:'600px', margin:'0 auto' }}>
+        <h2 style={{ textAlign:'center', marginBottom:'1.5rem' }}>Tutor Application</h2>
+        <form onSubmit={handleSubmit}>
+          <label><strong>Full Name</strong></label>
+          <input
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+            required
+            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+          />
 
-            <label className="tutor-label">Select Role</label>
-            <select
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              className="tutor-select"
-              required
-            >
-              <option value="">-- Select --</option>
-              <option value="Tutor">Tutor</option>
-              <option value="Lab Assistant">Lab Assistant</option>
-            </select>
+          <label><strong>Role</strong></label>
+          <select
+            name="role"
+            value={form.role}
+            onChange={handleChange}
+            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+          >
+            <option value="TUTOR">Tutor</option>
+            <option value="LAB_ASSISTANT">Lab Assistant</option>
+          </select>
 
-            <label className="tutor-label">Select Course</label>
-            <select
-              name="course"
-              value={formData.course}
-              onChange={handleChange}
-              className="tutor-select"
-              required
-            >
-              <option value="">-- Select Course --</option>
-              {courses.map((course) => (
-                <option key={course.code} value={course.code}>
-                  {course.code} - {course.name}
-                </option>
-              ))}
-            </select>
+          <label><strong>Course Codes (comma-separated)</strong></label>
+          <input
+            name="courseCodes"
+            value={form.courseCodes}
+            onChange={handleChange}
+            placeholder="COSC1234, COSC2345"
+            required
+            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+          />
 
-            <label className="tutor-label">Previous Roles</label>
-            <input
-              type="text"
-              name="previousRoles"
-              value={formData.previousRoles}
-              onChange={handleChange}
-              className="tutor-input"
-            />
+          <label><strong>Previous Roles</strong></label>
+          <input
+            name="previousRoles"
+            value={form.previousRoles}
+            onChange={handleChange}
+            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+          />
 
-            <label className="tutor-label">Availability</label>
-            <select
-              name="availability"
-              value={formData.availability}
-              onChange={handleChange}
-              className="tutor-select"
-              required
-            >
-              <option value="">-- Select --</option>
-              <option value="Part-time">Part-time</option>
-              <option value="Full-time">Full-time</option>
-            </select>
+          <label><strong>Availability</strong></label>
+          <select
+            name="availability"
+            value={form.availability}
+            onChange={handleChange}
+            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+          >
+            <option value="Full-time">Full-time</option>
+            <option value="Part-time">Part-time</option>
+          </select>
 
-            <label className="tutor-label">Skills</label>
-            <input
-              type="text"
-              name="skills"
-              value={formData.skills}
-              onChange={handleChange}
-              className="tutor-input"
-              required
-            />
+          <label><strong>Skills (comma-separated)</strong></label>
+          <input
+            name="skillNames"
+            value={form.skillNames}
+            onChange={handleChange}
+            placeholder="JavaScript, Python"
+            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+          />
 
-            <label className="tutor-label">Academic Credentials</label>
-            <input
-              type="text"
-              name="credentials"
-              value={formData.credentials}
-              onChange={handleChange}
-              className="tutor-input"
-              required
-            />
+          <label><strong>Academic Credentials</strong></label>
+          <input
+            name="credentials"
+            value={form.credentials}
+            onChange={handleChange}
+            required
+            style={{ width:'100%', padding:'0.5rem', marginBottom:'1.5rem' }}
+          />
 
-            <button type="submit" className="tutor-button">
-              Submit Application
-            </button>
-          </form>
-
-          
-        </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            style={{
+              width:'100%',
+              padding:'0.75rem',
+              backgroundColor:'#6a561a',
+              color:'white',
+              fontWeight:600,
+              border:'none',
+              borderRadius:'4px',
+            }}
+          >
+            {submitting ? 'Submitting…' : 'Submit Application'}
+          </button>
+        </form>
       </main>
-      <Footer />
+
+      <Footer/>
+
+      {/* SUCCESS MODAL */}
+      {showModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>Application Submitted</h2>
+            <p>Your application has been submitted successfully!</p>
+            <div className="modal-buttons">
+              <button
+                className="modal-button blue"
+                onClick={() => {
+                  setShowModal(false);
+                  router.push('/');
+                }}
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
-};
-
-export default TutorApplication;
+}

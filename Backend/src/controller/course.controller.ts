@@ -1,106 +1,110 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../migrations/data-source";
 import { Course } from "../entities/Course";
-import { Lecturer } from "../entities/Lecturer";
 import { LecturerCourse } from "../entities/LecturerCourse";
 
 export class CourseController {
-  private courseRepository = AppDataSource.getRepository(Course);
-  private lecturerRepository = AppDataSource.getRepository(Lecturer);
-  private lecturerCourseRepository = AppDataSource.getRepository(LecturerCourse);
+  private courseRepo = AppDataSource.getRepository(Course);
+  private lcRepo     = AppDataSource.getRepository(LecturerCourse);
 
-  async all(request: Request, response: Response) {
-    const courses = await this.courseRepository.find({
-      relations: ["lecturers", "applications"],
+  // allow listing all courses
+  async all(req: Request, res: Response) {
+    const courses = await this.courseRepo.find({
+      relations: ["lecturerCourses", "applications"],
     });
-    return response.json(courses);
+    return res.json(courses);
   }
 
-  async one(request: Request, response: Response) {
-    const id = parseInt(request.params.id);
-    const course = await this.courseRepository.findOne({
+  // get one by id
+  async one(req: Request, res: Response) {
+    const id = parseInt(req.params.id, 10);
+    const course = await this.courseRepo.findOne({
       where: { id },
-      relations: ["lecturers", "applications"],
+      relations: ["lecturerCourses", "applications"],
     });
-
-    if (!course) {
-      return response.status(404).json({ message: "Course not found" });
-    }
-    return response.json(course);
+    if (!course) return res.status(404).json({ message: "Course not found" });
+    return res.json(course);
   }
 
-  async save(request: Request, response: Response) {
-    const { name, code } = request.body;
-
+  // POST /courses
+  async save(req: Request, res: Response) {
+    const { name, code } = req.body as { name: string; code: string };
     if (!name || !code) {
-      return response.status(400).json({ message: "Name and code are required" });
+      return res.status(400).json({ message: "Name and code are required" });
+    }
+
+    // validate format
+    const codePattern = /^COSC\d{4}$/;
+    if (!codePattern.test(code)) {
+      return res
+        .status(400)
+        .json({ message: "Course code must match COSCxxxx format." });
     }
 
     try {
-      const course = Object.assign(new Course(), {
-        name,
-        code,
-      });
-
-      const savedCourse = await this.courseRepository.save(course);
-      return response.status(201).json(savedCourse);
+      const course = this.courseRepo.create({ name, code });
+      const saved = await this.courseRepo.save(course);
+      return res.status(201).json(saved);
     } catch (error) {
-      return response.status(400).json({ message: "Error creating course", error });
+      return res
+        .status(400)
+        .json({ message: "Error creating course", error });
     }
   }
 
-  async update(request: Request, response: Response) {
-    const id = parseInt(request.params.id);
-    const { name, code } = request.body;
+  // PUT /courses/:id
+  async update(req: Request, res: Response) {
+    const id = parseInt(req.params.id, 10);
+    const { name, code } = req.body as { name?: string; code?: string };
 
-    let courseToUpdate = await this.courseRepository.findOne({
-      where: { id },
-    });
-
-    if (!courseToUpdate) {
-      return response.status(404).json({ message: "Course not found" });
+    if (code) {
+      const codePattern = /^COSC\d{4}$/;
+      if (!codePattern.test(code)) {
+        return res
+          .status(400)
+          .json({ message: "Course code must match COSCxxxx format." });
+      }
     }
 
-    courseToUpdate = Object.assign(courseToUpdate, {
-      name,
-      code,
-    });
+    const course = await this.courseRepo.findOne({ where: { id } });
+    if (!course) return res.status(404).json({ message: "Course not found" });
+
+    if (name !== undefined) course.name = name;
+    if (code !== undefined) course.code = code;
 
     try {
-      const updatedCourse = await this.courseRepository.save(courseToUpdate);
-      return response.json(updatedCourse);
+      const updated = await this.courseRepo.save(course);
+      return res.json(updated);
     } catch (error) {
-      return response.status(400).json({ message: "Error updating course", error });
+      return res
+        .status(400)
+        .json({ message: "Error updating course", error });
     }
   }
 
-  async remove(request: Request, response: Response) {
-    const id = parseInt(request.params.id);
-    const courseToRemove = await this.courseRepository.findOne({
-      where: { id },
-    });
+  // DELETE /courses/:id
+  async remove(req: Request, res: Response) {
+    const id = parseInt(req.params.id, 10);
+    const course = await this.courseRepo.findOne({ where: { id } });
+    if (!course) return res.status(404).json({ message: "Course not found" });
 
-    if (!courseToRemove) {
-      return response.status(404).json({ message: "Course not found" });
-    }
-
-    await this.courseRepository.remove(courseToRemove);
-    return response.json({ message: "Course removed successfully" });
+    await this.courseRepo.remove(course);
+    return res.json({ message: "Course removed successfully" });
   }
 
-  async lecturerCourses(request: Request, response: Response) {
-    const lecturerId = parseInt(request.params.lecturerId);
-    
+  // GET /lecturer-courses/:lecturerId
+  async lecturerCourses(req: Request, res: Response) {
+    const lecturerId = parseInt(req.params.lecturerId, 10);
     try {
-      const lecturerCourses = await this.lecturerCourseRepository.find({
+      const lcs = await this.lcRepo.find({
         where: { lecturer: { id: lecturerId } },
         relations: ["course"],
       });
-
-      const courses = lecturerCourses.map(lc => lc.course);
-      return response.json(courses);
+      return res.json(lcs.map(lc => lc.course));
     } catch (error) {
-      return response.status(500).json({ message: "Error fetching lecturer courses", error });
+      return res
+        .status(500)
+        .json({ message: "Error fetching lecturer courses", error });
     }
   }
 }

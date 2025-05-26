@@ -1,156 +1,166 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../migrations/data-source";
-import { Application } from "../entities/Application";
+import { Application, ApplicationRole } from "../entities/Application";
 import { Applicant } from "../entities/Applicant";
 import { Course } from "../entities/Course";
 import { Skill } from "../entities/Skill";
 import { ApplicationSkill } from "../entities/ApplicationSkill";
 
 export class ApplicationController {
-  private applicationRepository = AppDataSource.getRepository(Application);
-  private applicantRepository = AppDataSource.getRepository(Applicant);
-  private courseRepository = AppDataSource.getRepository(Course);
-  private skillRepository = AppDataSource.getRepository(Skill);
-  private applicationSkillRepository = AppDataSource.getRepository(ApplicationSkill);
+  private appRepo      = AppDataSource.getRepository(Application);
+  private applRepo     = AppDataSource.getRepository(Applicant);
+  private courseRepo   = AppDataSource.getRepository(Course);
+  private skillRepo    = AppDataSource.getRepository(Skill);
+  private appSkillRepo = AppDataSource.getRepository(ApplicationSkill);
 
-  async all(request: Request, response: Response) {
-    const applications = await this.applicationRepository.find({
-      relations: ["applicant", "course", "skills"],
+  // GET /applications
+  async all(_req: Request, res: Response) {
+    const apps = await this.appRepo.find({
+      relations: ["applicant", "course", "skills", "skills.skill"],
     });
-    return response.json(applications);
+    return res.json(apps);
   }
 
-  async one(request: Request, response: Response) {
-    const id = parseInt(request.params.id);
-    const application = await this.applicationRepository.findOne({
+  // GET /applications/:id
+  async one(req: Request, res: Response) {
+    const id = Number(req.params.id);
+    const app = await this.appRepo.findOne({
       where: { id },
-      relations: ["applicant", "course", "skills"],
+      relations: ["applicant", "course", "skills", "skills.skill"],
     });
-
-    if (!application) {
-      return response.status(404).json({ message: "Application not found" });
-    }
-    return response.json(application);
+    if (!app) return res.status(404).json({ message: "Application not found" });
+    return res.json(app);
   }
 
-  async save(request: Request, response: Response) {
-    const { courseId, applicantId, role, availability, academicCreds, skillIds } = request.body;
-
-    if (!courseId || !applicantId || !role || !availability || !academicCreds) {
-      return response.status(400).json({ message: "Required fields are missing" });
-    }
-
-    try {
-      const applicant = await this.applicantRepository.findOne({ where: { id: applicantId } });
-      const course = await this.courseRepository.findOne({ where: { id: courseId } });
-
-      if (!applicant || !course) {
-        return response.status(404).json({ message: "Applicant or Course not found" });
-      }
-
-      const application = Object.assign(new Application(), {
-        role,
-        availability,
-        academicCreds,
-        appliedAt: new Date().toISOString(),
-        applicant,
-        course,
-      });
-
-      const savedApplication = await this.applicationRepository.save(application);
-
-      // Add skills if provided
-      if (skillIds && skillIds.length > 0) {
-        const skills = await this.skillRepository.findByIds(skillIds);
-        const applicationSkills = skills.map(skill => {
-          return this.applicationSkillRepository.create({
-            application: savedApplication,
-            skill,
-          });
-        });
-
-        await this.applicationSkillRepository.save(applicationSkills);
-      }
-
-      return response.status(201).json(savedApplication);
-    } catch (error) {
-      return response.status(400).json({ message: "Error creating application", error });
-    }
-  }
-
-  async update(request: Request, response: Response) {
-    const id = parseInt(request.params.id);
-    const { role, availability, academicCreds, skillIds } = request.body;
-
-    let applicationToUpdate = await this.applicationRepository.findOne({
-      where: { id },
-      relations: ["skills"],
-    });
-
-    if (!applicationToUpdate) {
-      return response.status(404).json({ message: "Application not found" });
-    }
-
-    applicationToUpdate = Object.assign(applicationToUpdate, {
+  // POST /applications
+  async save(req: Request, res: Response) {
+    const {
+      applicantId,
+      courseId,
       role,
       availability,
       academicCreds,
-    });
+      skillIds = [],
+    } = req.body as {
+      applicantId: number;
+      courseId: number;
+      role: ApplicationRole;
+      availability: string;
+      academicCreds: string;
+      skillIds?: number[];
+    };
+
+    if (!applicantId || !courseId || !role || !availability || !academicCreds) {
+      return res.status(400).json({ message: "Required fields are missing" });
+    }
 
     try {
-      const updatedApplication = await this.applicationRepository.save(applicationToUpdate);
-
-      // Update skills if provided
-      if (skillIds) {
-        // Remove existing skills
-        await this.applicationSkillRepository.delete({ application: { id } });
-
-        // Add new skills
-        if (skillIds.length > 0) {
-          const skills = await this.skillRepository.findByIds(skillIds);
-          const applicationSkills = skills.map(skill => {
-            return this.applicationSkillRepository.create({
-              application: updatedApplication,
-              skill,
-            });
-          });
-
-          await this.applicationSkillRepository.save(applicationSkills);
-        }
+      const [applicant, course] = await Promise.all([
+        this.applRepo.findOne({ where: { id: applicantId } }),
+        this.courseRepo.findOne({ where: { id: courseId } }),
+      ]);
+      if (!applicant || !course) {
+        return res.status(404).json({ message: "Applicant or Course not found" });
       }
 
-      return response.json(updatedApplication);
-    } catch (error) {
-      return response.status(400).json({ message: "Error updating application", error });
-    }
-  }
-
-  async remove(request: Request, response: Response) {
-    const id = parseInt(request.params.id);
-    const applicationToRemove = await this.applicationRepository.findOne({
-      where: { id },
-    });
-
-    if (!applicationToRemove) {
-      return response.status(404).json({ message: "Application not found" });
-    }
-
-    await this.applicationRepository.remove(applicationToRemove);
-    return response.json({ message: "Application removed successfully" });
-  }
-
-  async courseApplications(request: Request, response: Response) {
-    const courseId = parseInt(request.params.courseId);
-    
-    try {
-      const applications = await this.applicationRepository.find({
-        where: { course: { id: courseId } },
-        relations: ["applicant", "skills"],
+      const application = this.appRepo.create({
+        applicant,
+        course,
+        role,
+        availability,
+        academicCreds,
       });
-      
-      return response.json(applications);
+      const saved = await this.appRepo.save(application);
+
+      if (skillIds.length) {
+        const skills = await this.skillRepo.findByIds(skillIds);
+        const links = skills.map((skill) =>
+          this.appSkillRepo.create({ application: saved, skill })
+        );
+        await this.appSkillRepo.save(links);
+      }
+
+      const full = await this.appRepo.findOneOrFail({
+        where: { id: saved.id },
+        relations: ["applicant", "course", "skills", "skills.skill"],
+      });
+      return res.status(201).json(full);
     } catch (error) {
-      return response.status(500).json({ message: "Error fetching course applications", error });
+      return res.status(500).json({ message: "Error creating application", error });
+    }
+  }
+
+  // PUT /applications/:id
+  async update(req: Request, res: Response) {
+    const id = Number(req.params.id);
+    const {
+      role,
+      availability,
+      academicCreds,
+      skillIds,
+    } = req.body as {
+      role?: ApplicationRole;
+      availability?: string;
+      academicCreds?: string;
+      skillIds?: number[];
+    };
+
+    const application = await this.appRepo.findOne({
+      where: { id },
+      relations: ["skills"],
+    });
+    if (!application) {
+      return res.status(404).json({ message: "Application not found" });
+    }
+
+    if (role !== undefined)        application.role = role;
+    if (availability !== undefined) application.availability = availability;
+    if (academicCreds !== undefined) application.academicCreds = academicCreds;
+
+    try {
+      if (Array.isArray(skillIds)) {
+        await this.appSkillRepo.delete({ application: { id } });
+        const skills = await this.skillRepo.findByIds(skillIds);
+        const links = skills.map((skill) =>
+          this.appSkillRepo.create({ application, skill })
+        );
+        await this.appSkillRepo.save(links);
+      }
+
+      await this.appRepo.save(application);
+
+      const full = await this.appRepo.findOneOrFail({
+        where: { id },
+        relations: ["applicant", "course", "skills", "skills.skill"],
+      });
+      return res.json(full);
+    } catch (error) {
+      return res.status(500).json({ message: "Error updating application", error });
+    }
+  }
+
+  // DELETE /applications/:id
+  async remove(req: Request, res: Response) {
+    const id = Number(req.params.id);
+    const app = await this.appRepo.findOne({ where: { id } });
+    if (!app) return res.status(404).json({ message: "Application not found" });
+    await this.appRepo.remove(app);
+    return res.json({ message: "Application removed successfully" });
+  }
+
+  // GET /applications/course/:courseId
+  async courseApplications(req: Request, res: Response) {
+    const courseId = Number(req.params.courseId);
+    try {
+      const apps = await this.appRepo.find({
+        where: { course: { id: courseId } },
+        relations: ["applicant", "course", "skills", "skills.skill"],
+      });
+      return res.json(apps);
+    } catch (error) {
+      return res
+        .status(500)
+        .json({ message: "Error fetching course applications", error });
     }
   }
 }

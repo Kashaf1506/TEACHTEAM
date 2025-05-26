@@ -3,82 +3,55 @@ import { AppDataSource } from "../migrations/data-source";
 import { Skill } from "../entities/Skill";
 
 export class SkillController {
-  private skillRepository = AppDataSource.getRepository(Skill);
+  private skillRepo = AppDataSource.getRepository(Skill);
 
-  async all(request: Request, response: Response) {
-    const skills = await this.skillRepository.find({
-      relations: ["applications"],
-    });
-    return response.json(skills);
+  async all(req: Request, res: Response) {
+    const skills = await this.skillRepo.find();
+    return res.json(skills);
   }
 
-  async one(request: Request, response: Response) {
-    const id = parseInt(request.params.id);
-    const skill = await this.skillRepository.findOne({
-      where: { id },
-      relations: ["applications"],
-    });
-
-    if (!skill) {
-      return response.status(404).json({ message: "Skill not found" });
-    }
-    return response.json(skill);
+  async one(req: Request, res: Response) {
+    const id = parseInt(req.params.id, 10);
+    const skill = await this.skillRepo.findOne({ where: { id } });
+    if (!skill) return res.status(404).json({ message: "Skill not found" });
+    return res.json(skill);
   }
 
-  async save(request: Request, response: Response) {
-    const { name } = request.body;
-
+  async save(req: Request, res: Response) {
+    const { name } = req.body;
     if (!name) {
-      return response.status(400).json({ message: "Name is required" });
+      return res.status(400).json({ message: "Name is required" });
     }
-
     try {
-      const skill = Object.assign(new Skill(), {
-        name,
-      });
-
-      const savedSkill = await this.skillRepository.save(skill);
-      return response.status(201).json(savedSkill);
+      const skill = this.skillRepo.create({ name });
+      const saved = await this.skillRepo.save(skill);
+      return res.status(201).json(saved);
     } catch (error) {
-      return response.status(400).json({ message: "Error creating skill", error });
+      return res.status(400).json({ message: "Error creating skill", error });
     }
   }
 
-  async update(request: Request, response: Response) {
-    const id = parseInt(request.params.id);
-    const { name } = request.body;
+  async update(req: Request, res: Response) {
+    const id = parseInt(req.params.id, 10);
+    const { name } = req.body;
+    const skill = await this.skillRepo.findOne({ where: { id } });
+    if (!skill) return res.status(404).json({ message: "Skill not found" });
 
-    let skillToUpdate = await this.skillRepository.findOne({
-      where: { id },
-    });
-
-    if (!skillToUpdate) {
-      return response.status(404).json({ message: "Skill not found" });
-    }
-
-    skillToUpdate = Object.assign(skillToUpdate, {
-      name,
-    });
-
+    Object.assign(skill, { name });
     try {
-      const updatedSkill = await this.skillRepository.save(skillToUpdate);
-      return response.json(updatedSkill);
+      const updated = await this.skillRepo.save(skill);
+      return res.json(updated);
     } catch (error) {
-      return response.status(400).json({ message: "Error updating skill", error });
+      return res.status(400).json({ message: "Error updating skill", error });
     }
   }
 
-  async remove(request: Request, response: Response) {
-    const id = parseInt(request.params.id);
-    const skillToRemove = await this.skillRepository.findOne({
-      where: { id },
-    });
+  async remove(req: Request, res: Response) {
+    const id = parseInt(req.params.id, 10);
+    const skill = await this.skillRepo.findOne({ where: { id } });
+    if (!skill) return res.status(404).json({ message: "Skill not found" });
 
-    if (!skillToRemove) {
-      return response.status(404).json({ message: "Skill not found" });
-    }
-
-    await this.skillRepository.remove(skillToRemove);
-    return response.json({ message: "Skill removed successfully" });
+    await this.skillRepo.remove(skill);
+    return res.json({ message: "Skill removed successfully" });
   }
 }
