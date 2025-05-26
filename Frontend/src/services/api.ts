@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const api = axios.create({
-  baseURL: "http://localhost:3001", // Removed /api to match your backend
+  baseURL: "http://localhost:3001",
 });
 
 export interface Applicant {
@@ -32,6 +32,9 @@ export interface Application {
   availability: string;
   academicCreds: string;
   appliedAt: string;
+  applicantId?: number;
+  courseId?: number;
+  skillIds?: number[];
 }
 
 export interface Skill {
@@ -39,208 +42,156 @@ export interface Skill {
   name: string;
 }
 
-export interface ApplicantProfile {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  joinDate: string;
-  applications?: any[]; // Add this if needed
-}
-
-export interface LecturerProfile {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  joinDate: string;
-  courses?: any[]; // Add this if needed
-}
-
 export const applicantApi = {
-  getAllApplicants: async () => {
-    const response = await api.get("/applicants");
-    return response.data;
+  getAllApplicants: async (): Promise<Applicant[]> => {
+    const res = await api.get<Applicant[]>("/applicants");
+    return res.data;
   },
-
-
-  getApplicantById: async (id: number) => {
-    const response = await api.get(`/applicants/${id}`);
-    return response.data;
+  getApplicantById: async (id: number): Promise<Applicant> => {
+    const res = await api.get<Applicant>(`/applicants/${id}`);
+    return res.data;
   },
-
-  signUpApplicant: async (applicant: {
+  signUpApplicant: async (input: {
     firstName: string;
     lastName: string;
     email: string;
     password: string;
   }) => {
-    const response = await api.post("/applicants/signup", applicant);
-    return response.data;
+    const res = await api.post("/applicants/signup", input);
+    return res.data;
   },
-
-  signInApplicant: async (credentials: { email: string; password: string }) => {
-    const response = await api.post("/applicants/signin", credentials);
-    return response.data;
+  signInApplicant: async (creds: { email: string; password: string }) => {
+    const res = await api.post("/applicants/signin", creds);
+    return res.data;
   },
-
-  updateApplicant: async (id: number, applicant: Partial<Applicant>) => {
-    const response = await api.put(`/applicants/${id}`, applicant);
-    return response.data;
+  updateApplicant: async (id: number, upd: Partial<Applicant>) => {
+    const res = await api.put<Applicant>(`/applicants/${id}`, upd);
+    return res.data;
   },
-
-  deleteApplicant: async (id: number) => {
-    const response = await api.delete(`/applicants/${id}`);
-    return response.data;
+  deleteApplicant: async (id: number): Promise<void> => {
+    await api.delete(`/applicants/${id}`);
   },
-  
-  
-  
 };
 
 export const lecturerApi = {
-  getAllLecturers: async () => {
-    const response = await api.get("/lecturers");
-    return response.data;
+  getAllLecturers: async (): Promise<Lecturer[]> => {
+    const res = await api.get<Lecturer[]>("/lecturers");
+    return res.data;
   },
-
-  getLecturerById: async (id: number) => {
-    const response = await api.get(`/lecturers/${id}`);
-    return response.data;
+  getLecturerById: async (id: number): Promise<Lecturer> => {
+    const res = await api.get<Lecturer>(`/lecturers/${id}`);
+    return res.data;
   },
-
-  signUpLecturer: async (lecturer: {
+  signUpLecturer: async (input: {
     firstName: string;
     lastName: string;
     email: string;
     password: string;
   }) => {
-    const response = await api.post("/lecturers/signup", lecturer);
-    return response.data;
+    const res = await api.post("/lecturers/signup", input);
+    return res.data;
   },
-
-  signInLecturer: async (credentials: { email: string; password: string }) => {
-    const response = await api.post("/lecturers/signin", credentials);
-    return response.data;
+  signInLecturer: async (creds: { email: string; password: string }) => {
+    const res = await api.post("/lecturers/signin", creds);
+    return res.data;
   },
-
-  updateLecturer: async (id: number, lecturer: Partial<Lecturer>) => {
-    const response = await api.put(`/lecturers/${id}`, lecturer);
-    return response.data;
+  updateLecturer: async (id: number, upd: Partial<Lecturer>) => {
+    const res = await api.put<Lecturer>(`/lecturers/${id}`, upd);
+    return res.data;
   },
-
-  deleteLecturer: async (id: number) => {
-    const response = await api.delete(`/lecturers/${id}`);
-    return response.data;
+  deleteLecturer: async (id: number): Promise<void> => {
+    await api.delete(`/lecturers/${id}`);
   },
-
-  
-
 };
 
 export const courseApi = {
-  getAllCourses: async () => {
-    const response = await api.get("/courses");
-    return response.data;
+  getAllCourses: async (): Promise<Course[]> => {
+    const res = await api.get<Course[]>("/courses");
+    return res.data;
   },
-
-  getCourseById: async (id: number) => {
-    const response = await api.get(`/courses/${id}`);
-    return response.data;
+  getCourseById: async (id: number): Promise<Course> => {
+    const res = await api.get<Course>(`/courses/${id}`);
+    return res.data;
   },
-
-  createCourse: async (course: Partial<Course>) => {
-    const response = await api.post("/courses", course);
-    return response.data;
+  createCourse: async (input: Partial<Course>) => {
+    const res = await api.post<Course>("/courses", input);
+    return res.data;
   },
-
-  updateCourse: async (id: number, course: Partial<Course>) => {
-    const response = await api.put(`/courses/${id}`, course);
-    return response.data;
+  updateCourse: async (id: number, upd: Partial<Course>) => {
+    const res = await api.put<Course>(`/courses/${id}`, upd);
+    return res.data;
   },
-
-  deleteCourse: async (id: number) => {
-    const response = await api.delete(`/courses/${id}`);
-    return response.data;
+  deleteCourse: async (id: number): Promise<void> => {
+    await api.delete(`/courses/${id}`);
   },
 };
 
 export const applicationApi = {
-  getAllApplications: async () => {
-    const response = await api.get("/applications");
-    return response.data;
+  getAllApplications: async (): Promise<Application[]> => {
+    const res = await api.get<Application[]>("/applications");
+    return res.data;
   },
-
-  getApplicationById: async (id: number) => {
-    const response = await api.get(`/applications/${id}`);
-    return response.data;
+  getApplicationById: async (id: number): Promise<Application> => {
+    const res = await api.get<Application>(`/applications/${id}`);
+    return res.data;
   },
-
-  createApplication: async (application: Partial<Application>) => {
-    const response = await api.post("/applications", application);
-    return response.data;
+  createApplication: async (app: Application & { applicantId: number; courseId: number; skillIds?: number[] }) => {
+    const res = await api.post<Application>("/applications", app);
+    return res.data;
   },
-
-  updateApplication: async (id: number, application: Partial<Application>) => {
-    const response = await api.put(`/applications/${id}`, application);
-    return response.data;
+  updateApplication: async (id: number, upd: Partial<Application> & { skillIds?: number[] }) => {
+    const res = await api.put<Application>(`/applications/${id}`, upd);
+    return res.data;
   },
-
-  deleteApplication: async (id: number) => {
-    const response = await api.delete(`/applications/${id}`);
-    return response.data;
+  deleteApplication: async (id: number): Promise<void> => {
+    await api.delete(`/applications/${id}`);
+  },
+  getApplicationsByCourse: async (courseId: number): Promise<Application[]> => {
+    const res = await api.get<Application[]>(`/applications/course/${courseId}`);
+    return res.data;
   },
 };
 
 export const skillApi = {
-  getAllSkills: async () => {
-    const response = await api.get("/skills");
-    return response.data;
+  getAllSkills: async (): Promise<Skill[]> => {
+    const res = await api.get<Skill[]>("/skills");
+    return res.data;
   },
-
-  getSkillById: async (id: number) => {
-    const response = await api.get(`/skills/${id}`);
-    return response.data;
+  getSkillById: async (id: number): Promise<Skill> => {
+    const res = await api.get<Skill>(`/skills/${id}`);
+    return res.data;
   },
-
-  createSkill: async (skill: Partial<Skill>) => {
-    const response = await api.post("/skills", skill);
-    return response.data;
+  createSkill: async (input: Partial<Skill>) => {
+    const res = await api.post<Skill>("/skills", input);
+    return res.data;
   },
-
-  updateSkill: async (id: number, skill: Partial<Skill>) => {
-    const response = await api.put(`/skills/${id}`, skill);
-    return response.data;
+  updateSkill: async (id: number, upd: Partial<Skill>) => {
+    const res = await api.put<Skill>(`/skills/${id}`, upd);
+    return res.data;
   },
-
-  deleteSkill: async (id: number) => {
-    const response = await api.delete(`/skills/${id}`);
-    return response.data;
+  deleteSkill: async (id: number): Promise<void> => {
+    await api.delete(`/skills/${id}`);
   },
 };
 
 export const relationshipApi = {
+  getLecturerCourses: async (lecturerId: number): Promise<Course[]> => {
+    const res = await api.get<Course[]>(`/lecturer-courses/${lecturerId}`);
+    return res.data;
+  },
   assignLecturerToCourse: async (lecturerId: number, courseId: number) => {
-    const response = await api.post("/lecturer-courses", { lecturerId, courseId });
-    return response.data;
+    const res = await api.post("/lecturer-courses", { lecturerId, courseId });
+    return res.data;
   },
-
-  removeLecturerFromCourse: async (lecturerId: number, courseId: number) => {
-    const response = await api.delete(
-      `/lecturer-courses?lecturerId=${lecturerId}&courseId=${courseId}`
-    );
-    return response.data;
+  removeLecturerFromCourse: async (lecturerId: number, courseId: number): Promise<void> => {
+    // use query parameters instead of axios.delete({ data: ... })
+    await api.delete(`/lecturer-courses?lecturerId=${lecturerId}&courseId=${courseId}`);
   },
-
   addSkillToApplication: async (applicationId: number, skillId: number) => {
-    const response = await api.post("/application-skills", { applicationId, skillId });
-    return response.data;
+    const res = await api.post("/application-skills", { applicationId, skillId });
+    return res.data;
   },
-
-  removeSkillFromApplication: async (applicationId: number, skillId: number) => {
-    const response = await api.delete(
-      `/application-skills?applicationId=${applicationId}&skillId=${skillId}`
-    );
-    return response.data;
+  removeSkillFromApplication: async (applicationId: number, skillId: number): Promise<void> => {
+    await api.delete(`/application-skills?applicationId=${applicationId}&skillId=${skillId}`);
   },
 };

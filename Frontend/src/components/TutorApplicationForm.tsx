@@ -12,7 +12,6 @@ type FormData = {
   name: string;
   role: 'TUTOR' | 'LAB_ASSISTANT';
   courseCodes: string;    // comma-separated
-  previousRoles: string;
   availability: 'Full-time' | 'Part-time';
   skillNames: string;     // comma-separated
   credentials: string;
@@ -24,7 +23,6 @@ export default function TutorApplicationPage() {
     name: '',
     role: 'TUTOR',
     courseCodes: '',
-    previousRoles: '',
     availability: 'Full-time',
     skillNames: '',
     credentials: '',
@@ -35,7 +33,7 @@ export default function TutorApplicationPage() {
   const [submitting, setSubmitting] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
-  // Load courses & skills on mount
+  // 1️⃣ Load courses & skills once
   useEffect(() => {
     (async () => {
       try {
@@ -67,9 +65,9 @@ export default function TutorApplicationPage() {
   };
 
   const validate = () => {
-    if (!form.name.trim())         { alert('Enter your name'); return false; }
-    if (!form.courseCodes.trim())  { alert('Enter at least one course code'); return false; }
-    if (!form.credentials.trim())  { alert('Enter your credentials'); return false; }
+    if (!form.name.trim())        { alert('Enter your name'); return false; }
+    if (!form.courseCodes.trim()) { alert('Enter at least one course code'); return false; }
+    if (!form.credentials.trim()) { alert('Enter your credentials'); return false; }
     return true;
   };
 
@@ -78,60 +76,62 @@ export default function TutorApplicationPage() {
     if (!validate()) return;
     setSubmitting(true);
 
-    // split & normalize course codes
-    const codes = form.courseCodes
-      .split(',')
-      .map(s => s.trim().toUpperCase())
-      .filter(Boolean);
-
-    // enforce COSCxxxx
-    const invalid = codes.filter(c => !/^COSC\d{4}$/.test(c));
-    if (invalid.length) {
-      alert(`Invalid course codes: ${invalid.join(', ')}`);
-      setSubmitting(false);
-      return;
-    }
-
-    // auto-create new courses
-    for (const code of codes) {
-      if (!courses.find(c => c.code === code)) {
-        await api.post('/courses', { code, name: code });
-      }
-    }
-    // re-fetch courses
-    const updated = await api.get<Course[]>('/courses');
-    setCourses(updated.data);
-
-    const courseIds = codes.map(code =>
-      updated.data.find(c => c.code === code)!.id
-    );
-
-    // map skill names → ids
-    const names = form.skillNames
-      .split(',')
-      .map(s => s.trim().toLowerCase())
-      .filter(Boolean);
-    const skillIds = names
-      .map(n => skills.find(s => s.name.toLowerCase() === n))
-      .filter((s): s is Skill => !!s)
-      .map(s => s.id);
-
     try {
-      const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      // — normalize & validate course codes
+      const codes = form.courseCodes
+        .split(',')
+        .map(s => s.trim().toUpperCase())
+        .filter(Boolean);
+      const invalid = codes.filter(c => !/^COSC\d{4}$/.test(c));
+      if (invalid.length) throw new Error(`Invalid course codes: ${invalid.join(', ')}`);
+
+      // — create missing courses
+      for (const code of codes) {
+        if (!courses.find(c => c.code === code)) {
+          await api.post('/courses', { code, name: code });
+        }
+      }
+      // — re-fetch courses
+      const cr = await api.get<Course[]>('/courses');
+      setCourses(cr.data);
+      const courseIds = codes.map(code => cr.data.find(c => c.code === code)!.id);
+
+      // — normalize skill names
+      const names = form.skillNames
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      // 🔧 **CREATE any missing skills**
+      for (const name of names) {
+        if (!skills.find(s => s.name === name)) {
+          await api.post('/skills', { name });
+        }
+      }
+      // — re-fetch skills
+      const sr = await api.get<Skill[]>('/skills');
+      setSkills(sr.data);
+      const skillIds = names.map(name => sr.data.find(s => s.name === name)!.id);
+
+      // — get applicant ID
+      const current = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const applicantId = current.id as number;
+      if (!applicantId) throw new Error('Not signed in');
+
+      // 🔧 **POST each application** (now including role!)
       await Promise.all(
         courseIds.map(courseId =>
           api.post('/applications', {
-            applicantId: user.id,
+            applicantId,
             courseId,
-            role: form.role,
+            role: form.role,                // ← required!
             availability: form.availability,
             academicCreds: form.credentials,
-            previousRoles: form.previousRoles,
             skillIds,
           })
         )
       );
-      // show our custom modal
+
       setShowModal(true);
     } catch (err: any) {
       alert(err.message || 'Submission failed');
@@ -145,12 +145,12 @@ export default function TutorApplicationPage() {
   }
 
   return (
-    <div style={{ minHeight:'100vh', display:'flex', flexDirection:'column' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
       <Navbar />
 
-      <main style={{ flex:1, padding:'2rem', maxWidth:'600px', margin:'0 auto' }}>
-        <h2 style={{ textAlign:'center', marginBottom:'1.5rem' }}>Tutor Application</h2>
+      <main style={{ flex: 1, padding: '2rem', maxWidth: '600px', margin: '0 auto' }}>
+        <h2 style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Tutor Application</h2>
         <form onSubmit={handleSubmit}>
           <label><strong>Full Name</strong></label>
           <input
@@ -158,7 +158,7 @@ export default function TutorApplicationPage() {
             value={form.name}
             onChange={handleChange}
             required
-            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
           />
 
           <label><strong>Role</strong></label>
@@ -166,7 +166,7 @@ export default function TutorApplicationPage() {
             name="role"
             value={form.role}
             onChange={handleChange}
-            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
           >
             <option value="TUTOR">Tutor</option>
             <option value="LAB_ASSISTANT">Lab Assistant</option>
@@ -179,15 +179,7 @@ export default function TutorApplicationPage() {
             onChange={handleChange}
             placeholder="COSC1234, COSC2345"
             required
-            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
-          />
-
-          <label><strong>Previous Roles</strong></label>
-          <input
-            name="previousRoles"
-            value={form.previousRoles}
-            onChange={handleChange}
-            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
           />
 
           <label><strong>Availability</strong></label>
@@ -195,7 +187,7 @@ export default function TutorApplicationPage() {
             name="availability"
             value={form.availability}
             onChange={handleChange}
-            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
           >
             <option value="Full-time">Full-time</option>
             <option value="Part-time">Part-time</option>
@@ -207,7 +199,7 @@ export default function TutorApplicationPage() {
             value={form.skillNames}
             onChange={handleChange}
             placeholder="JavaScript, Python"
-            style={{ width:'100%', padding:'0.5rem', marginBottom:'1rem' }}
+            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
           />
 
           <label><strong>Academic Credentials</strong></label>
@@ -216,20 +208,20 @@ export default function TutorApplicationPage() {
             value={form.credentials}
             onChange={handleChange}
             required
-            style={{ width:'100%', padding:'0.5rem', marginBottom:'1.5rem' }}
+            style={{ width: '100%', padding: '.5rem', marginBottom: '1.5rem' }}
           />
 
           <button
             type="submit"
             disabled={submitting}
             style={{
-              width:'100%',
-              padding:'0.75rem',
-              backgroundColor:'#6a561a',
-              color:'white',
-              fontWeight:600,
-              border:'none',
-              borderRadius:'4px',
+              width: '100%',
+              padding: '.75rem',
+              backgroundColor: '#6a561a',
+              color: 'white',
+              fontWeight: 600,
+              border: 'none',
+              borderRadius: '4px',
             }}
           >
             {submitting ? 'Submitting…' : 'Submit Application'}
@@ -237,9 +229,8 @@ export default function TutorApplicationPage() {
         </form>
       </main>
 
-      <Footer/>
+      <Footer />
 
-      {/* SUCCESS MODAL */}
       {showModal && (
         <div className="modal-overlay">
           <div className="modal-content">

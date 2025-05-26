@@ -1,13 +1,15 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../migrations/data-source";
-import { LecturerCourse } from "../entities/LecturerCourse";
 import { Lecturer } from "../entities/Lecturer";
 import { Course } from "../entities/Course";
+import { LecturerCourse } from "../entities/LecturerCourse";
+
 
 export class LecturerCourseController {
   private lecturerCourseRepository = AppDataSource.getRepository(LecturerCourse);
   private lecturerRepository = AppDataSource.getRepository(Lecturer);
   private courseRepository = AppDataSource.getRepository(Course);
+  private lcRepo = AppDataSource.getRepository(LecturerCourse);
 
   async save(request: Request, response: Response) {
     const { lecturerId, courseId } = request.body;
@@ -46,6 +48,28 @@ export class LecturerCourseController {
     }
   }
 
+  async assign(req: Request, res: Response) {
+    const { lecturerId, courseId } = req.body;
+    // optional: check they aren’t already assigned
+    const exists = await this.lcRepo.findOneBy({ lecturer: { id: lecturerId }, course: { id: courseId } });
+    if (exists) return res.status(409).json({ message: "Already assigned." });
+  
+    const lc = this.lcRepo.create({ lecturer: { id: lecturerId }, course: { id: courseId } });
+    const saved = await this.lcRepo.save(lc);
+    return res.status(201).json(saved);
+  }
+  
+  async getByLecturer(req: Request, res: Response) {
+    const lecturerId = Number(req.params.lecturerId);
+    const assignments = await this.lcRepo.find({
+      where: { lecturer: { id: lecturerId } },
+      relations: ["course"]
+    });
+    // return just the courses
+    const courses = assignments.map(a => a.course);
+    return res.json(courses);
+  }
+  
   async remove(request: Request, response: Response) {
     const { lecturerId, courseId } = request.body;
 
