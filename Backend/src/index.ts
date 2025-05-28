@@ -104,15 +104,18 @@
 
 // src/index.ts
 
+// src/index.ts
+
 import express from 'express';
 import cors from 'cors';
 import { AppDataSource } from './migrations/data-source';
 
-const applicantRouter    = require('./routes/applicant.routes').default;
-const lecturerRouter     = require('./routes/lecturer.routes').default;
-const courseRouter       = require('./routes/course.routes').default;
-const applicationRouter  = require('./routes/application.routes').default;
-const skillRouter        = require('./routes/skill.routes').default;
+const applicantRouter       = require('./routes/applicant.routes').default;
+const lecturerRouter        = require('./routes/lecturer.routes').default;
+const courseRouter          = require('./routes/course.routes').default;
+const lecturerCourseRouter  = require('./routes/lecturer-course.routes').default;
+const applicationRouter     = require('./routes/application.routes').default;
+const skillRouter           = require('./routes/skill.routes').default;
 
 const PORT = process.env.PORT || 3001;
 
@@ -142,7 +145,7 @@ async function startServer() {
     app.use((req, res, next) => {
       console.log('\n=== NEW REQUEST ===');
       console.log(`⏱️  ${new Date().toISOString()}`);
-      console.log(`🌐 ${req.method} ${req.path}`);
+      console.log(`🌐 ${req.method} ${req.originalUrl}`);
       console.log('📌 Headers:', req.headers);
       console.log('📦 Body:', req.body);
       console.log('🔍 Query:', req.query);
@@ -155,28 +158,43 @@ async function startServer() {
       res.send('Server is running');
     });
 
-    // Mounting routers with optional per-router logging
     console.log('\n🔄 Mounting routes...');
+    // Applicants
     app.use(
       "/applicants",
       (req, res, next) => { console.log('📨 Request reached /applicants'); next(); },
       applicantRouter
     );
+    // Lecturers
     app.use(
       "/lecturers",
       (req, res, next) => { console.log('📨 Request reached /lecturers'); next(); },
       lecturerRouter
     );
+    // Courses
     app.use(
       "/courses",
       (req, res, next) => { console.log('📨 Request reached /courses'); next(); },
       courseRouter
     );
+    // Lecturer-Course assignments
+    app.use(
+      "/",
+      (req, res, next) => {
+        if (req.path.startsWith('/lecturer-courses')) {
+          console.log('📨 Request reached /lecturer-courses');
+        }
+        next();
+      },
+      lecturerCourseRouter
+    );
+    // Applications
     app.use(
       "/applications",
       (req, res, next) => { console.log('📨 Request reached /applications'); next(); },
       applicationRouter
     );
+    // Skills
     app.use(
       "/skills",
       (req, res, next) => { console.log('📨 Request reached /skills'); next(); },
@@ -185,7 +203,7 @@ async function startServer() {
 
     // Route debugger
     console.log('\n🔍 Route Debug:');
-    app._router.stack.forEach((layer: any) => {
+    ;(app as any)._router.stack.forEach((layer: any) => {
       if (layer.route) {
         console.log(`🛣️  ROUTE: ${layer.route.stack[0].method.toUpperCase()} ${layer.route.path}`);
       } else if (layer.name === 'router') {
