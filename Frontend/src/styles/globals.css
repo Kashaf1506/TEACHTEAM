@@ -47,6 +47,7 @@ body {
 .navbar {
   background-color: #6a561a; 
   padding: 1rem;
+  
 }
 
 .navbar-list {
@@ -339,13 +340,14 @@ body {
 
 /* Tutor Application Page Styles */
 .tutor-container {
-  max-width: 600px;
-  margin: 2rem auto;
-  padding: 2rem;
-  background-color: #ffffff;
-  border-radius: 1rem;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  font-family: Arial, sans-serif;
+    max-width: 800px; /* <-- Wider width */
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: #ffffff;
+    border-radius: 1rem;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    font-family: Arial, sans-serif;
+  
 }
 
 .tutor-header {
@@ -827,4 +829,143 @@ body {
   border-radius: 4px;
   cursor: pointer;
   font-size: 1rem;
+}
+
+/* General Body Styling */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f7f6f3;
+  color: #2d2b29;
+  margin: 0;
+  padding: 0;
+}
+
+/* Main Content Styling */
+main {
+  background: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); /* Enhanced shadow */
+  padding: 2.5rem 3rem;
+  max-width: 1200px; /* Wider form */
+  margin: 6rem auto 6rem auto; /* Top and bottom spacing added */
+}
+
+/* Heading Styling */
+h2 {
+  color: #574511;
+  font-size: 2rem;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+/* Label Styling */
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #6a561a;
+}
+
+/* Input and Select Styling */
+input,
+select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  background-color: #fefdfb;
+}
+
+/* Submit Button Styling */
+button[type="submit"] {
+  background-color: #6a561a;
+  color: white;
+  font-size: 1rem;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: 100%;
+  margin-bottom: 4rem; /* Prevent footer overlap */
+}
+
+/* Submit Button Hover Effect */
+button[type="submit"]:hover:not(:disabled) {
+  background-color: #574511;
+}
+
+/* Disabled Submit Button Styling */
+button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Modal Overlay Styling */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* Modal Content Styling */
+.modal-content {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  text-align: center;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Modal Heading Styling */
+.modal-content h2 {
+  color: #574511;
+  margin-bottom: 1rem;
+}
+
+/* Modal Buttons Container */
+.modal-buttons {
+  margin-top: 1.5rem;
+}
+
+/* Modal Button Styling */
+.modal-button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Modal Button Blue Variant */
+.modal-button.blue {
+  background-color: #a69677;
+  color: white;
+  transition: background-color 0.3s ease;
+}
+
+/* Modal Button Blue Hover Effect */
+.modal-button.blue:hover {
+  background-color: #8c7d61;
+}
+
+/* Loading Text Styling */
+.loading {
+  text-align: center;
+  margin-top: 3rem;
+  font-size: 1.2rem;
+  color: #574511;
 }
