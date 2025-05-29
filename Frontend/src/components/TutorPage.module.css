@@ -1,139 +1,188 @@
-/* TutorPage.module.css - Valid CSS Module Styles Only */
-/* to fix a component specific buid error*/
+/* Root & typography */
+.tutorPageRoot {
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  background-color: #fafafa;
+}
 
-/* Layout */
+/* Page layout: 2/3 main, 1/3 sidebar */
 .tutorPageLayout {
-    display: flex;
-    flex-direction: row;
-    gap: 2rem;
-    padding: 2rem;
-  }
-  
-  .tutorMain {
-    flex: 3;
-  }
-  
-  .tutorSidebarRight {
-    flex: 1;
-    background-color: #f9f9f9;
-    padding: 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    border-left: 4px solid #6a561a;
-    max-height: 100vh;
-    overflow-y: auto;
-  }
-  
-  /* Cards */
-  .applicantItem {
-    background-color: #a69677;
-    color: #ffffff;
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-  
-  .selectedCard {
-    background-color: #a69677;
-    color: #ffffff;
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-  
-  /* Form elements */
-  .tutorInput {
-    width: 100%;
-    padding: 0.75rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-size: 1rem;
-    color: black;
-    background-color: white;
-  }
-  
-  .tutorSelect {
-    width: 100%;
-    padding: 0.75rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-size: 1rem;
-  }
-  
-  .tutorButton {
-    padding: 0.75rem 1rem;
-    background-color: #6a561a;
-    color: white;
-    font-weight: 600;
-    border: none;
-    border-radius: 6px;
-    margin-top: 1.5rem;
-    cursor: pointer;
-    width: 100%;
-  }
-  
-  /* Filter section */
-  .professionalFilter {
-    background: #ffefce;
-    padding: 1.5rem;
-    border-radius: 0.75rem;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    margin-bottom: 2rem;
-    border-left: 5px solid #6a561a;
-  }
-  
-  .filterHeading {
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-    color: #6a561a;
-  }
-  
-  .filterGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
-  }
-  
-  /* Text elements */
-  .applicantName {
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    color: #ffffff;
-  }
-  
-  .candidateName {
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    color: #ffffff;
-  }
-  
-  /* Utility classes */
-  .formGroup {
-    margin-top: 1rem;
-  }
-  
-  .selectedCards {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  
-  /* Hover states */
-  .tutorButton:hover {
-    background-color: #574511;
-  }
-  
-  .applicantItem:hover, 
-  .selectedCard:hover {
-    transform: translateY(-3px);
-  }
-  
-  .tutorInput:focus,
-  .tutorSelect:focus {
-    border-color: #8b7344;
-    outline: none;
-  }
+  display: flex;
+  gap: 2rem;
+  padding: 2rem;
+  width: 100%;
+}
+
+.tutorMain {
+  flex: 2;
+}
+
+.tutorSidebarRight {
+  flex: 1;
+  background-color: #ffffff;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  text-align: center;               /* center all summary text */
+}
+
+/* Chart wrapper */
+.chartContainer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  margin-top: 1.5rem;
+}
+
+/* Headings */
+.tutorHeader {
+  font-size: 2rem;
+  color: #1f2f3e;
+  margin-bottom: 1.5rem;
+}
+.summaryHeader {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #1f2f3e;
+}
+
+
+.professionalFilter {
+  background: #ffefce;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border-left: 4px solid #6a561a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  margin-bottom: 2rem;
+}
+
+.filterHeading {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: #6a561a;
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+/* Inputs & selects */
+.tutorInput,
+.tutorSelect {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 1rem;
+  background: #fff;
+}
+
+/* Applicant cards */
+.applicantItem {
+  background-color: #a69677;
+  color: #fff;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s;
+}
+.applicantItem:hover {
+  transform: translateY(-3px);
+}
+
+/* Selected card is now very obvious: dark overlay + white border */
+.selectedApplicantItem {
+  position: relative;
+  background-color: rgba(87, 69, 17, 0.9);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 4px rgba(87, 69, 17, 0.6);
+}
+
+/* Applicant name */
+.applicantName {
+  font-size: 1.4rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Labels inside cards */
+.tutorLabel {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+/* Submit button */
+.tutorButton {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: #6a561a;
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  border-radius: 4px;
+  margin: 2rem 0 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.tutorButton:hover {
+  background-color: #574511;
+}
+
+/* Checkbox toggle */
+.checkboxGroup {
+  margin-top: 1.25rem;
+}
+.checkboxGroup input[type='checkbox'] {
+  display: none;
+}
+.checkboxGroup label {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background-color: #6a561a;
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.checkboxGroup input[type='checkbox']:checked + label {
+  background-color: #574511;
+}
+.checkboxGroup label:hover {
+  background-color: #7b6b30;
+}
+
+/* ensure all labels, paragraphs & header text stays white when selected */
+.selectedApplicantItem {
+  color: #fff;
+}
+
+.selectedApplicantItem .applicantName,
+.selectedApplicantItem p,
+.selectedApplicantItem label {
+  color: #fff;
+}
+
+/* keep your inputs white with dark text */
+.selectedApplicantItem input,
+.selectedApplicantItem select {
+  background: #fff;
+  color: #000;
+}
+
+/* Page layout: 2/3 main, 1/3 sidebar */
+.tutorPageLayout {
+  display: flex;
+  gap: 2rem;
+  padding: 2rem;
+  width: 100%;
+
+  /* make both children align at their tops */
+  align-items: flex-start;
+}
+
