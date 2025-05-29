@@ -13,7 +13,7 @@ import {
   Legend,
 } from 'chart.js';
 import { applicationApi, relationshipApi } from '../services/api';
-import './TutorPage.module.css';
+import styles from './TutorPage.module.css';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -37,19 +37,13 @@ type TutorApplication = {
 const TutorPage: React.FC = () => {
   const [applications, setApplications] = useState<TutorApplication[]>([]);
   const [filteredApps, setFilteredApps] = useState<TutorApplication[]>([]);
-  const [search, setSearch] = useState<SearchFields>({
-    name: '',
-    course: '',
-    availability: '',
-    skills: '',
-  });
+  const [search, setSearch] = useState<SearchFields>({ name: '', course: '', availability: '', skills: '' });
   const [sortBy, setSortBy] = useState<string>('');
   const [rankings, setRankings] = useState<Record<number, string>>({});
   const [comments, setComments] = useState<Record<number, string>>({});
   const [selections, setSelections] = useState<Record<number, boolean>>({});
   const [submitted, setSubmitted] = useState<boolean>(false);
 
-  // Fetch this lecturer's courses and then their applications
   useEffect(() => {
     const lec = JSON.parse(localStorage.getItem('currentLecturer') || '{}');
     const lecturerId = lec.id as number;
@@ -85,28 +79,19 @@ const TutorPage: React.FC = () => {
       .catch(() => alert('Failed to load applications'));
   }, []);
 
-  // Filtering & sorting logic
   useEffect(() => {
     let out = [...applications];
     if (search.name) {
-      out = out.filter(a =>
-        a.name.toLowerCase().includes(search.name.toLowerCase())
-      );
+      out = out.filter(a => a.name.toLowerCase().includes(search.name.toLowerCase()));
     }
     if (search.course) {
-      out = out.filter(a =>
-        a.course.toLowerCase().includes(search.course.toLowerCase())
-      );
+      out = out.filter(a => a.course.toLowerCase().includes(search.course.toLowerCase()));
     }
     if (search.availability) {
-      out = out.filter(a =>
-        a.availability.toLowerCase().includes(search.availability.toLowerCase())
-      );
+      out = out.filter(a => a.availability.toLowerCase().includes(search.availability.toLowerCase()));
     }
     if (search.skills) {
-      out = out.filter(a =>
-        a.skills.toLowerCase().includes(search.skills.toLowerCase())
-      );
+      out = out.filter(a => a.skills.toLowerCase().includes(search.skills.toLowerCase()));
     }
     if (sortBy === 'course') {
       out.sort((a, b) => a.course.localeCompare(b.course));
@@ -116,7 +101,6 @@ const TutorPage: React.FC = () => {
     setFilteredApps(out);
   }, [search, sortBy, applications]);
 
-  // Handlers
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setSearch(prev => ({ ...prev, [e.target.name]: e.target.value }));
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) =>
@@ -132,38 +116,28 @@ const TutorPage: React.FC = () => {
     e.preventDefault();
     const selected = filteredApps
       .filter(app => selections[app.id])
-      .map(app => ({
-        ...app,
-        rank: rankings[app.id],
-        comment: comments[app.id],
-      }));
+      .map(app => ({ ...app, rank: rankings[app.id], comment: comments[app.id] }));
     console.log('Selected Applicants:', selected);
     alert('Selection submitted.');
     setSubmitted(true);
   };
 
-  // Compute counts across all applications (including zeros)
+ 
   const counts: Record<number, number> = {};
-  applications.forEach(app => {
-    counts[app.id] = 0;
-  });
+  applications.forEach(app => (counts[app.id] = 0));
   Object.entries(selections)
-    .filter(([, sel]) => sel)
-    .forEach(([key]) => {
-      const id = Number(key);
-      counts[id] = (counts[id] || 0) + 1;
+    .filter(([, v]) => v)
+    .forEach(([k]) => {
+      counts[Number(k)] = (counts[Number(k)] || 0) + 1;
     });
 
-  // Determine most and least selected
   const entries = Object.entries(counts).map(([id, cnt]) => [Number(id), cnt] as [number, number]);
   const mostEntry = entries.reduce((a, b) => (b[1] > a[1] ? b : a), entries[0] || [null, 0]);
   const leastEntry = entries.reduce((a, b) => (b[1] < a[1] ? b : a), entries[0] || [null, 0]);
   const mostId = mostEntry[0] as number | null;
   const leastId = leastEntry[0] as number | null;
 
-  const unselected = applications
-    .filter(a => !selections[a.id])
-    .map(a => a.name);
+  const unselected = applications.filter(a => !selections[a.id]).map(a => a.name);
 
   const chartData = {
     labels: [
@@ -177,9 +151,10 @@ const TutorPage: React.FC = () => {
           mostId !== null ? counts[mostId] : 0,
           leastId !== null ? counts[leastId] : 0,
         ],
-        backgroundColor: [], // styling via CSS module
-        borderColor: [],
-        borderWidth: 1,
+        // ← styled to match your #6a561a / #a69677 theme
+        backgroundColor: ['rgba(106,86,26,0.8)', 'rgba(166,150,119,0.8)'],
+        borderColor: ['#574511', '#8b7344'],
+        borderWidth: 2,
       },
     ],
   };
@@ -189,42 +164,18 @@ const TutorPage: React.FC = () => {
       <Header />
       <Navbar />
 
-      <div className="tutor-page-layout">
-        <main className="tutor-main">
+      <div className={styles.tutorPageLayout}>
+        <main className={styles.tutorMain}>
           <h2 className="tutor-header">Tutor Applicants</h2>
 
-          {/* Search & Sort */}
-          <div className="filter-section professional-filter">
-            <h4 className="filter-heading">Search & Sort Applicants</h4>
-            <div className="filter-grid">
-              <input
-                name="name"
-                placeholder="Name"
-                onChange={handleInputChange}
-                className="tutor-input"
-              />
-              <input
-                name="course"
-                placeholder="Course"
-                onChange={handleInputChange}
-                className="tutor-input"
-              />
-              <input
-                name="availability"
-                placeholder="Availability"
-                onChange={handleInputChange}
-                className="tutor-input"
-              />
-              <input
-                name="skills"
-                placeholder="Skills"
-                onChange={handleInputChange}
-                className="tutor-input"
-              />
-              <select
-                onChange={handleSortChange}
-                className="tutor-select"
-              >
+          <div className={styles.professionalFilter}>
+            <h4 className={styles.filterHeading}>Search & Sort Applicants</h4>
+            <div className={styles.filterGrid}>
+              <input name="name" placeholder="Name" onChange={handleInputChange} className={styles.tutorInput} />
+              <input name="course" placeholder="Course" onChange={handleInputChange} className={styles.tutorInput} />
+              <input name="availability" placeholder="Availability" onChange={handleInputChange} className={styles.tutorInput} />
+              <input name="skills" placeholder="Skills" onChange={handleInputChange} className={styles.tutorInput} />
+              <select onChange={handleSortChange} className={styles.tutorSelect}>
                 <option value="">Sort by…</option>
                 <option value="course">Course</option>
                 <option value="availability">Availability</option>
@@ -232,89 +183,58 @@ const TutorPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Application List */}
           <form onSubmit={handleSubmit}>
             {filteredApps.length === 0 && <p>No applications found.</p>}
             {filteredApps.map(app => (
-              <div key={app.id} className="applicant-item">
-                <h4 className="applicant-name">{app.name}</h4>
+              <div key={app.id} className={styles.applicantItem}>
+                <h4 className={styles.applicantName}>{app.name}</h4>
                 <p><strong>Course:</strong> {app.course}</p>
                 <p><strong>Availability:</strong> {app.availability}</p>
                 <p><strong>Skills:</strong> {app.skills}</p>
                 <p><strong>Credentials:</strong> {app.credentials}</p>
 
-                <label className="tutor-label">
+                <label className={styles.tutorLabel}>
                   Rank:
-                  <input
-                    type="number"
-                    className="tutor-input"
-                    value={rankings[app.id] || ''}
-                    onChange={e => handleRankChange(app.id, e.target.value)}
-                  />
+                  <input type="number" className={styles.tutorInput} value={rankings[app.id] || ''} onChange={e => handleRankChange(app.id, e.target.value)} />
                 </label>
 
-                <label className="tutor-label">
+                <label className={styles.tutorLabel}>
                   Comment:
-                  <input
-                    type="text"
-                    className="tutor-input"
-                    value={comments[app.id] || ''}
-                    onChange={e => handleCommentChange(app.id, e.target.value)}
-                  />
+                  <input type="text" className={styles.tutorInput} value={comments[app.id] || ''} onChange={e => handleCommentChange(app.id, e.target.value)} />
                 </label>
 
-                <label className="tutor-label">
-                  <input
-                    type="checkbox"
-                    checked={selections[app.id] || false}
-                    onChange={e =>
-                      handleSelectionChange(app.id, e.target.checked)
-                    }
-                  /> Select
+                <label className={styles.tutorLabel}>
+                  <input type="checkbox" checked={selections[app.id] || false} onChange={e => handleSelectionChange(app.id, e.target.checked)} /> Select
                 </label>
               </div>
             ))}
 
-            <button
-              type="submit"
-              className="tutor-button mt-4"
-            >
-              Submit Selections
-            </button>
+            <button type="submit" className={styles.tutorButton}>Submit Selections</button>
           </form>
         </main>
 
-        {/* Sidebar Summary */}
-        <aside className="tutor-sidebar-right">
+        <aside className={styles.tutorSidebarRight}>
           <h3>Selection Summary</h3>
           {submitted && (
             <>
-              <p>
-                <strong>Most Selected:</strong>{' '}
-                {mostId !== null
-                  ? applications.find(a => a.id === mostId)!.name
-                  : 'None'}
-              </p>
-              <p>
-                <strong>Least Selected:</strong>{' '}
-                {leastId !== null
-                  ? applications.find(a => a.id === leastId)!.name
-                  : 'None'}
-              </p>
-              <p>
-                <strong>Unselected:</strong> {unselected.join(', ') || 'None'}
-              </p>
-              <Chart
-                type="bar"
-                data={chartData}
-                options={{
-                  responsive: true,
-                  scales: { y: { beginAtZero: true } },
-                  plugins: {
-                    title: { display: true, text: 'Selection Summary' },
-                  },
-                }}
-              />
+              <p><strong>Most Selected:</strong> {mostId !== null ? applications.find(a => a.id === mostId)!.name : 'None'}</p>
+              <p><strong>Least Selected:</strong> {leastId !== null ? applications.find(a => a.id === leastId)!.name : 'None'}</p>
+              <p><strong>Unselected:</strong> {unselected.join(', ') || 'None'}</p>
+
+              <div className={styles.chartContainer}>
+                <Chart
+                  type="bar"
+                  data={chartData}
+                  options={{
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } },
+                    plugins: {
+                      title: { display: true, text: 'Selection Summary' },
+                      legend: { position: 'top' },
+                    },
+                  }}
+                />
+              </div>
             </>
           )}
         </aside>
