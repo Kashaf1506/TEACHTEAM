@@ -182,6 +182,6 @@ export class ApplicantController {
     }
 
     await this.applicantRepository.remove(applicantToRemove);
-    return response.json({ message: "Applicant removed successfully" });
+    return response.json({ message: "Applicant deleted" });
   }
 }

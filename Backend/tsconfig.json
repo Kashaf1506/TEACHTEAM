@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES6",
+    "types": ["jest", "node"], 
     "module": "commonjs",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
@@ -10,6 +11,6 @@
     "outDir": "dist",
     "sourceMap": true
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "**/*.test.ts"],
   "exclude": ["node_modules"]
 }
