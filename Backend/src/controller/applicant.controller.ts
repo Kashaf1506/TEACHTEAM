@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../migrations/data-source";
 import { Applicant } from "../entities/Applicant";
+import bcrypt from 'bcrypt';
 
 export class ApplicantController {
   private applicantRepository = AppDataSource.getRepository(Applicant);
@@ -51,9 +52,13 @@ export class ApplicantController {
       }
   
       console.log("Creating new applicant...");
+
+      // Hash password before saving
+      const hashedPassword = await bcrypt.hash(password, 10);
+
       const applicant = this.applicantRepository.create({
         email,
-        password, // Note: Should be hashed in production
+        password: hashedPassword, // hashed password
         firstName,
         lastName,
         joinDate: new Date() // Explicitly set join date

@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../migrations/data-source";
 import { Lecturer } from "../entities/Lecturer";
+import bcrypt from 'bcrypt';
 
 export class LecturerController {
   private lecturerRepository = AppDataSource.getRepository(Lecturer);
@@ -27,7 +28,7 @@ export class LecturerController {
 
   
 
-  async signUp(request: Request, response: Response) {
+ async signUp(request: Request, response: Response) {
     const { email, password, firstName, lastName } = request.body;
 
     // Basic validation
@@ -50,9 +51,12 @@ export class LecturerController {
         return response.status(400).json({ message: "Email already in use" });
       }
 
+      // Hash password before saving
+      const hashedPassword = await bcrypt.hash(password, 10);
+
       const lecturer = Object.assign(new Lecturer(), {
         email,
-        password, // Note: In production, you should hash the password
+        password: hashedPassword, // hashed password
         firstName,
         lastName,
         joinDate: new Date()
@@ -71,7 +75,7 @@ export class LecturerController {
       return response.status(500).json({ message: "Error creating lecturer", error });
     }
   }
-
+  
   async signIn(request: Request, response: Response) {
     const { email, password } = request.body;
     
