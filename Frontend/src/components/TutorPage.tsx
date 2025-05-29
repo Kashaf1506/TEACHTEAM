@@ -49,6 +49,7 @@ const TutorPage: React.FC = () => {
   const [comments, setComments] = useState<Record<number, string>>({});
   const [selections, setSelections] = useState<Record<number, boolean>>({});
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const [showModal, setShowModal] = useState<boolean>(false);
 
   // --- LOAD COURSES + APPLICATIONS ---
   useEffect(() => {
@@ -89,10 +90,14 @@ const TutorPage: React.FC = () => {
   useEffect(() => {
     let out = [...applications];
     if (search.name) {
-      out = out.filter((a) => a.name.toLowerCase().includes(search.name.toLowerCase()));
+      out = out.filter((a) =>
+        a.name.toLowerCase().includes(search.name.toLowerCase())
+      );
     }
     if (search.course) {
-      out = out.filter((a) => a.course.toLowerCase().includes(search.course.toLowerCase()));
+      out = out.filter((a) =>
+        a.course.toLowerCase().includes(search.course.toLowerCase())
+      );
     }
     if (search.availability) {
       out = out.filter((a) =>
@@ -100,7 +105,9 @@ const TutorPage: React.FC = () => {
       );
     }
     if (search.skills) {
-      out = out.filter((a) => a.skills.toLowerCase().includes(search.skills.toLowerCase()));
+      out = out.filter((a) =>
+        a.skills.toLowerCase().includes(search.skills.toLowerCase())
+      );
     }
     if (sortBy === 'course') {
       out.sort((a, b) => a.course.localeCompare(b.course));
@@ -132,8 +139,8 @@ const TutorPage: React.FC = () => {
         comment: comments[app.id],
       }));
     console.log('Selected Applicants:', selected);
-    alert('Selection submitted.');
     setSubmitted(true);
+    setShowModal(true);
   };
 
   // --- SUMMARY & CHART DATA ---
@@ -148,18 +155,32 @@ const TutorPage: React.FC = () => {
       counts[id] = (counts[id] || 0) + 1;
     });
 
-  const entries = Object.entries(counts).map(([id, cnt]) => [Number(id), cnt] as [number, number]);
-  const mostEntry = entries.reduce((a, b) => (b[1] > a[1] ? b : a), entries[0] || [null, 0]);
-  const leastEntry = entries.reduce((a, b) => (b[1] < a[1] ? b : a), entries[0] || [null, 0]);
-  const mostId = mostEntry[0] as number | null;
-  const leastId = leastEntry[0] as number | null;
+  const entries = Object.entries(counts).map(
+    ([id, cnt]) => [Number(id), cnt] as [number, number]
+  );
+  const mostEntry =
+    entries.length > 0
+      ? entries.reduce((a, b) => (b[1] > a[1] ? b : a))
+      : ([null, 0] as [number | null, number]);
+  const leastEntry =
+    entries.length > 0
+      ? entries.reduce((a, b) => (b[1] < a[1] ? b : a))
+      : ([null, 0] as [number | null, number]);
+  const mostId = mostEntry[0];
+  const leastId = leastEntry[0];
 
-  const unselected = applications.filter((a) => !selections[a.id]).map((a) => a.name);
+  const unselected = applications
+    .filter((a) => !selections[a.id])
+    .map((a) => a.name);
 
   const chartData = {
     labels: [
-      mostId !== null ? applications.find((a) => a.id === mostId)!.name : 'None',
-      leastId !== null ? applications.find((a) => a.id === leastId)!.name : 'None',
+      mostId !== null
+        ? applications.find((a) => a.id === mostId)!.name
+        : 'None',
+      leastId !== null
+        ? applications.find((a) => a.id === leastId)!.name
+        : 'None',
     ],
     datasets: [
       {
@@ -175,7 +196,6 @@ const TutorPage: React.FC = () => {
     ],
   };
 
-  // --- RENDER ---
   return (
     <div className={styles.tutorPageRoot}>
       <Header />
@@ -187,7 +207,9 @@ const TutorPage: React.FC = () => {
 
           {/* Search & Sort */}
           <div className={styles.professionalFilter}>
-            <h4 className={styles.filterHeading}>Search & Sort Applicants</h4>
+            <h4 className={styles.filterHeading}>
+              Search &amp; Sort Applicants
+            </h4>
             <div className={styles.filterGrid}>
               <input
                 name="name"
@@ -235,10 +257,18 @@ const TutorPage: React.FC = () => {
                 }`}
               >
                 <h4 className={styles.applicantName}>{app.name}</h4>
-                <p><strong>Course:</strong> {app.course}</p>
-                <p><strong>Availability:</strong> {app.availability}</p>
-                <p><strong>Skills:</strong> {app.skills}</p>
-                <p><strong>Credentials:</strong> {app.credentials}</p>
+                <p>
+                  <strong>Course:</strong> {app.course}
+                </p>
+                <p>
+                  <strong>Availability:</strong> {app.availability}
+                </p>
+                <p>
+                  <strong>Skills:</strong> {app.skills}
+                </p>
+                <p>
+                  <strong>Credentials:</strong> {app.credentials}
+                </p>
 
                 <label className={styles.tutorLabel}>
                   Rank:
@@ -246,7 +276,9 @@ const TutorPage: React.FC = () => {
                     type="number"
                     className={styles.tutorInput}
                     value={rankings[app.id] || ''}
-                    onChange={(e) => handleRankChange(app.id, e.target.value)}
+                    onChange={(e) =>
+                      handleRankChange(app.id, e.target.value)
+                    }
                   />
                 </label>
 
@@ -256,7 +288,9 @@ const TutorPage: React.FC = () => {
                     type="text"
                     className={styles.tutorInput}
                     value={comments[app.id] || ''}
-                    onChange={(e) => handleCommentChange(app.id, e.target.value)}
+                    onChange={(e) =>
+                      handleCommentChange(app.id, e.target.value)
+                    }
                   />
                 </label>
 
@@ -265,7 +299,9 @@ const TutorPage: React.FC = () => {
                     id={`select-${app.id}`}
                     type="checkbox"
                     checked={selections[app.id] || false}
-                    onChange={(e) => handleSelectionChange(app.id, e.target.checked)}
+                    onChange={(e) =>
+                      handleSelectionChange(app.id, e.target.checked)
+                    }
                   />
                   <label htmlFor={`select-${app.id}`}>Select</label>
                 </div>
@@ -307,7 +343,10 @@ const TutorPage: React.FC = () => {
                     maintainAspectRatio: false,
                     scales: { y: { beginAtZero: true } },
                     plugins: {
-                      title: { display: true, text: 'Selection Summary' },
+                      title: {
+                        display: true,
+                        text: 'Selection Summary',
+                      },
                       legend: { labels: { boxWidth: 12 } },
                     },
                   }}
@@ -319,6 +358,21 @@ const TutorPage: React.FC = () => {
       </div>
 
       <Footer />
+
+      {showModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <h2>Success!</h2>
+            <p>Your selections have been submitted.</p>
+            <button
+              className={styles.modalButton}
+              onClick={() => setShowModal(false)}
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
