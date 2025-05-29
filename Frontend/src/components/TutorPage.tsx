@@ -37,15 +37,20 @@ type TutorApplication = {
 const TutorPage: React.FC = () => {
   const [applications, setApplications] = useState<TutorApplication[]>([]);
   const [filteredApps, setFilteredApps] = useState<TutorApplication[]>([]);
-  const [search, setSearch] = useState<SearchFields>({ name: '', course: '', availability: '', skills: '' });
+  const [search, setSearch] = useState<SearchFields>({
+    name: '',
+    course: '',
+    availability: '',
+    skills: '',
+  });
   const [sortBy, setSortBy] = useState<string>('');
   const [rankings, setRankings] = useState<Record<number, string>>({});
   const [comments, setComments] = useState<Record<number, string>>({});
   const [selections, setSelections] = useState<Record<number, boolean>>({});
   const [submitted, setSubmitted] = useState<boolean>(false);
 
+  // Fetch this lecturer's courses and then their applications
   useEffect(() => {
-    // read from currentLecturer (set at sign-in)
     const lec = JSON.parse(localStorage.getItem('currentLecturer') || '{}');
     const lecturerId = lec.id as number;
     if (!lecturerId) {
@@ -80,13 +85,18 @@ const TutorPage: React.FC = () => {
       .catch(() => alert('Failed to load applications'));
   }, []);
 
+  // Filtering & sorting logic
   useEffect(() => {
     let out = [...applications];
     if (search.name) {
-      out = out.filter(a => a.name.toLowerCase().includes(search.name.toLowerCase()));
+      out = out.filter(a =>
+        a.name.toLowerCase().includes(search.name.toLowerCase())
+      );
     }
     if (search.course) {
-      out = out.filter(a => a.course.toLowerCase().includes(search.course.toLowerCase()));
+      out = out.filter(a =>
+        a.course.toLowerCase().includes(search.course.toLowerCase())
+      );
     }
     if (search.availability) {
       out = out.filter(a =>
@@ -94,7 +104,9 @@ const TutorPage: React.FC = () => {
       );
     }
     if (search.skills) {
-      out = out.filter(a => a.skills.toLowerCase().includes(search.skills.toLowerCase()));
+      out = out.filter(a =>
+        a.skills.toLowerCase().includes(search.skills.toLowerCase())
+      );
     }
     if (sortBy === 'course') {
       out.sort((a, b) => a.course.localeCompare(b.course));
@@ -104,41 +116,54 @@ const TutorPage: React.FC = () => {
     setFilteredApps(out);
   }, [search, sortBy, applications]);
 
+  // Handlers
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) =>
-    setSearch(p => ({ ...p, [e.target.name]: e.target.value }));
+    setSearch(prev => ({ ...prev, [e.target.name]: e.target.value }));
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) =>
     setSortBy(e.target.value);
   const handleRankChange = (id: number, val: string) =>
-    setRankings(p => ({ ...p, [id]: val }));
+    setRankings(prev => ({ ...prev, [id]: val }));
   const handleCommentChange = (id: number, val: string) =>
-    setComments(p => ({ ...p, [id]: val }));
+    setComments(prev => ({ ...prev, [id]: val }));
   const handleSelectionChange = (id: number, checked: boolean) =>
-    setSelections(p => ({ ...p, [id]: checked }));
+    setSelections(prev => ({ ...prev, [id]: checked }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const selected = filteredApps
       .filter(app => selections[app.id])
-      .map(app => ({ ...app, rank: rankings[app.id], comment: comments[app.id] }));
+      .map(app => ({
+        ...app,
+        rank: rankings[app.id],
+        comment: comments[app.id],
+      }));
     console.log('Selected Applicants:', selected);
     alert('Selection submitted.');
     setSubmitted(true);
   };
 
-  const selectedIds = Object.entries(selections)
-    .filter(([, v]) => v)
-    .map(([k]) => Number(k));
+  // Compute counts across all applications (including zeros)
   const counts: Record<number, number> = {};
-  selectedIds.forEach(id => (counts[id] = (counts[id] || 0) + 1));
-  const mostId =
-    selectedIds.length > 0
-      ? Number(Object.entries(counts).reduce((a, b) => (b[1] > a[1] ? b : a))[0])
-      : null;
-  const leastId =
-    selectedIds.length > 0
-      ? Number(Object.entries(counts).reduce((a, b) => (b[1] < a[1] ? b : a))[0])
-      : null;
-  const unselected = applications.filter(a => !selections[a.id]).map(a => a.name);
+  applications.forEach(app => {
+    counts[app.id] = 0;
+  });
+  Object.entries(selections)
+    .filter(([, sel]) => sel)
+    .forEach(([key]) => {
+      const id = Number(key);
+      counts[id] = (counts[id] || 0) + 1;
+    });
+
+  // Determine most and least selected
+  const entries = Object.entries(counts).map(([id, cnt]) => [Number(id), cnt] as [number, number]);
+  const mostEntry = entries.reduce((a, b) => (b[1] > a[1] ? b : a), entries[0] || [null, 0]);
+  const leastEntry = entries.reduce((a, b) => (b[1] < a[1] ? b : a), entries[0] || [null, 0]);
+  const mostId = mostEntry[0] as number | null;
+  const leastId = leastEntry[0] as number | null;
+
+  const unselected = applications
+    .filter(a => !selections[a.id])
+    .map(a => a.name);
 
   const chartData = {
     labels: [
@@ -148,8 +173,11 @@ const TutorPage: React.FC = () => {
     datasets: [
       {
         label: 'Selection Count',
-        data: [mostId !== null ? counts[mostId] : 0, leastId !== null ? counts[leastId] : 0],
-        backgroundColor: [],
+        data: [
+          mostId !== null ? counts[mostId] : 0,
+          leastId !== null ? counts[leastId] : 0,
+        ],
+        backgroundColor: [], // styling via CSS module
         borderColor: [],
         borderWidth: 1,
       },
@@ -160,24 +188,50 @@ const TutorPage: React.FC = () => {
     <div>
       <Header />
       <Navbar />
+
       <div className="tutor-page-layout">
         <main className="tutor-main">
           <h2 className="tutor-header">Tutor Applicants</h2>
+
           {/* Search & Sort */}
           <div className="filter-section professional-filter">
             <h4 className="filter-heading">Search & Sort Applicants</h4>
             <div className="filter-grid">
-              <input name="name" placeholder="Name" onChange={handleInputChange} className="tutor-input" />
-              <input name="course" placeholder="Course" onChange={handleInputChange} className="tutor-input" />
-              <input name="availability" placeholder="Availability" onChange={handleInputChange} className="tutor-input" />
-              <input name="skills" placeholder="Skills" onChange={handleInputChange} className="tutor-input" />
-              <select onChange={handleSortChange} className="tutor-select">
+              <input
+                name="name"
+                placeholder="Name"
+                onChange={handleInputChange}
+                className="tutor-input"
+              />
+              <input
+                name="course"
+                placeholder="Course"
+                onChange={handleInputChange}
+                className="tutor-input"
+              />
+              <input
+                name="availability"
+                placeholder="Availability"
+                onChange={handleInputChange}
+                className="tutor-input"
+              />
+              <input
+                name="skills"
+                placeholder="Skills"
+                onChange={handleInputChange}
+                className="tutor-input"
+              />
+              <select
+                onChange={handleSortChange}
+                className="tutor-select"
+              >
                 <option value="">Sort by…</option>
                 <option value="course">Course</option>
                 <option value="availability">Availability</option>
               </select>
             </div>
           </div>
+
           {/* Application List */}
           <form onSubmit={handleSubmit}>
             {filteredApps.length === 0 && <p>No applications found.</p>}
@@ -188,6 +242,7 @@ const TutorPage: React.FC = () => {
                 <p><strong>Availability:</strong> {app.availability}</p>
                 <p><strong>Skills:</strong> {app.skills}</p>
                 <p><strong>Credentials:</strong> {app.credentials}</p>
+
                 <label className="tutor-label">
                   Rank:
                   <input
@@ -197,6 +252,7 @@ const TutorPage: React.FC = () => {
                     onChange={e => handleRankChange(app.id, e.target.value)}
                   />
                 </label>
+
                 <label className="tutor-label">
                   Comment:
                   <input
@@ -206,39 +262,64 @@ const TutorPage: React.FC = () => {
                     onChange={e => handleCommentChange(app.id, e.target.value)}
                   />
                 </label>
+
                 <label className="tutor-label">
                   <input
                     type="checkbox"
                     checked={selections[app.id] || false}
-                    onChange={e => handleSelectionChange(app.id, e.target.checked)}
+                    onChange={e =>
+                      handleSelectionChange(app.id, e.target.checked)
+                    }
                   /> Select
                 </label>
               </div>
             ))}
-            <button type="submit" className="tutor-button mt-4">Submit Selections</button>
+
+            <button
+              type="submit"
+              className="tutor-button mt-4"
+            >
+              Submit Selections
+            </button>
           </form>
         </main>
-        {/* Sidebar */}
+
+        {/* Sidebar Summary */}
         <aside className="tutor-sidebar-right">
           <h3>Selection Summary</h3>
           {submitted && (
             <>
-              <p><strong>Most Selected:</strong> {mostId !== null ? applications.find(a => a.id === mostId)!.name : 'None'}</p>
-              <p><strong>Least Selected:</strong> {leastId !== null ? applications.find(a => a.id === leastId)!.name : 'None'}</p>
-              <p><strong>Unselected:</strong> {unselected.join(', ') || 'None'}</p>
+              <p>
+                <strong>Most Selected:</strong>{' '}
+                {mostId !== null
+                  ? applications.find(a => a.id === mostId)!.name
+                  : 'None'}
+              </p>
+              <p>
+                <strong>Least Selected:</strong>{' '}
+                {leastId !== null
+                  ? applications.find(a => a.id === leastId)!.name
+                  : 'None'}
+              </p>
+              <p>
+                <strong>Unselected:</strong> {unselected.join(', ') || 'None'}
+              </p>
               <Chart
                 type="bar"
                 data={chartData}
                 options={{
                   responsive: true,
                   scales: { y: { beginAtZero: true } },
-                  plugins: { title: { display: true, text: 'Selection Summary' } },
+                  plugins: {
+                    title: { display: true, text: 'Selection Summary' },
+                  },
                 }}
               />
             </>
           )}
         </aside>
       </div>
+
       <Footer />
     </div>
   );
