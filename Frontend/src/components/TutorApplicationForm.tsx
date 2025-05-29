@@ -133,8 +133,12 @@ export default function TutorApplicationPage() {
       );
 
       setShowModal(true);
-    } catch (err: any) {
-      alert(err.message || 'Submission failed');
+    } catch (err: unknown) {
+      let errorMessage = 'Submission failed';
+      if (err instanceof Error) {
+        errorMessage = err.message;
+      }
+      alert(errorMessage);
     } finally {
       setSubmitting(false);
     }

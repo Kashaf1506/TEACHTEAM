@@ -57,15 +57,16 @@ export default function SignInForm() {
       } else {
         throw new Error('Invalid server response');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       let errorMessage = 'Login failed. Please try again.';
-      if (err.response) {
-        if (err.response.status === 404) {
+      if (err instanceof Error && 'response' in err) {
+        const errorResponse = err as { response?: { status?: number; data?: { message?: string } } };
+        if (errorResponse.response?.status === 404) {
           errorMessage = 'Account not found. Please check your email or sign up.';
-        } else if (err.response.status === 401) {
+        } else if (errorResponse.response?.status === 401) {
           errorMessage = 'Incorrect password. Please try again.';
-        } else if (err.response.data?.message) {
-          errorMessage = err.response.data.message;
+        } else if (errorResponse.response?.data?.message) {
+          errorMessage = errorResponse.response.data.message;
         }
       }
       setMessage({ text: errorMessage, isError: true });
@@ -131,7 +132,7 @@ export default function SignInForm() {
             </form>
             {message.text && <p style={{ color: message.isError ? 'red' : 'green', marginTop: '1rem' }}>{message.text}</p>}
             <button onClick={() => router.push('/sign-up')} style={{ background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', marginTop: '1rem' }}>
-              Don't have an account? Sign Up
+              Don&apos;t have an account? Sign Up
             </button>
           </div>
         </div>

@@ -51,31 +51,33 @@ export default function SignUpForm() {
     }
 
     try {
-      const { confirmPassword, ...registrationData } = formData;
-      
+      const registrationData = {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        password: formData.password
+      };
+
       if (userType === 'applicant') {
         await applicantApi.signUpApplicant(registrationData);
       } else {
         await lecturerApi.signUpLecturer(registrationData);
       }
-      
+
       setIsModalOpen(true);
       setMessage({text: '', isError: false});
     } catch (error: unknown) {
       let errorMessage = 'Registration failed';
-      
+
       if (typeof error === 'object' && error !== null) {
-        // Check for Axios error response
         if ('response' in error) {
           const axiosError = error as { response: { data: { message?: string } } };
           errorMessage = axiosError.response?.data?.message || errorMessage;
-        } 
-        // Check for standard Error
-        else if ('message' in error) {
+        } else if ('message' in error) {
           errorMessage = (error as Error).message;
         }
       }
-      
+
       setMessage({text: errorMessage, isError: true});
     } finally {
       setIsLoading(false);

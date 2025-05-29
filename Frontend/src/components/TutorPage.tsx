@@ -35,7 +35,6 @@ type TutorApplication = {
 };
 
 const TutorPage: React.FC = () => {
-  // --- STATE ---
   const [applications, setApplications] = useState<TutorApplication[]>([]);
   const [filteredApps, setFilteredApps] = useState<TutorApplication[]>([]);
   const [search, setSearch] = useState<SearchFields>({
@@ -51,7 +50,6 @@ const TutorPage: React.FC = () => {
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  // --- LOAD COURSES + APPLICATIONS ---
   useEffect(() => {
     const lec = JSON.parse(localStorage.getItem('currentLecturer') || '{}');
     const lecturerId = lec.id as number;
@@ -71,7 +69,9 @@ const TutorPage: React.FC = () => {
                 role: a.role === 'TUTOR' ? 'Tutor' : 'Lab Assistant',
                 course: a.course.code,
                 availability: a.availability,
-                skills: a.skills.map((s: any) => s.skill.name).join(', '),
+                skills: a.skills
+                  .map((s: { skill: { name: string } }) => s.skill.name)
+                  .join(', '),
                 credentials: a.academicCreds,
               }))
             )

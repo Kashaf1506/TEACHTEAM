@@ -1,32 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import Link from 'next/link';
 import Image from 'next/image';
-import { lecturerApi, applicantApi } from '../services/api';
-
-interface AuthResponse {
-  token: string;
-  user: {
-    id: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-    role?: string;
-  };
-}
 
 const Home: React.FC = () => {
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        // Get token from localStorage (set during sign-in)
         const token = localStorage.getItem('token');
         
         if (!token) {
@@ -47,7 +32,7 @@ const Home: React.FC = () => {
             setIsLoading(false);
             return;
           }
-        } catch (lecturerError) {
+        } catch {
           console.log('Not a lecturer, checking if applicant...');
         }
 
@@ -64,11 +49,10 @@ const Home: React.FC = () => {
             setIsLoading(false);
             return;
           }
-        } catch (applicantError) {
+        } catch {
           console.log('Not authenticated as either role');
         }
 
-        // If neither worked, clear token and show public view
         localStorage.removeItem('token');
         setIsLoading(false);
         
@@ -88,7 +72,7 @@ const Home: React.FC = () => {
   return (
     <div className="homepage-container">
       <Header />
-      {/* @ts-ignore */}
+      {/* @ts-expect-error Navbar expects more props, but userRole is sufficient here */}
       <Navbar userRole={userRole} />
   
       <main className="homepage-main">
@@ -109,7 +93,6 @@ const Home: React.FC = () => {
   
             <div className="info-boxes-container">
               <div className="info-boxes-side">
-                {/* Website Description Box */}
                 <div className="info-box description-box">
                   <h3 className="info-box-title">About TeachTeam</h3>
                   <p className="info-box-description">
