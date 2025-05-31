@@ -1,3 +1,4 @@
+// src/controller/skill.controller.ts
 import { Request, Response } from "express";
 import { AppDataSource } from "../migrations/data-source";
 import { Skill } from "../entities/Skill";
@@ -36,7 +37,6 @@ export class SkillController {
     const { name } = req.body;
     const skill = await this.skillRepo.findOne({ where: { id } });
     if (!skill) return res.status(404).json({ message: "Skill not found" });
-
     Object.assign(skill, { name });
     try {
       const updated = await this.skillRepo.save(skill);
@@ -50,7 +50,6 @@ export class SkillController {
     const id = parseInt(req.params.id, 10);
     const skill = await this.skillRepo.findOne({ where: { id } });
     if (!skill) return res.status(404).json({ message: "Skill not found" });
-
     await this.skillRepo.remove(skill);
     return res.json({ message: "Skill removed successfully" });
   }

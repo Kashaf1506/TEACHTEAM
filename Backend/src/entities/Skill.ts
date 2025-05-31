@@ -6,7 +6,7 @@ export class Skill {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ unique: true })
+  @Column()
   name!: string; // e.g., "HTML", "Python"
 
   @OneToMany(() => ApplicationSkill, (appSkill) => appSkill.skill)
