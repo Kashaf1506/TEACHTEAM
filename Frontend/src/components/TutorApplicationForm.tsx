@@ -1,9 +1,11 @@
+// pages/tutor-application.tsx
+
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import Header from '../components/Header'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { api, Course, Skill } from '../services/api'
+import { api, Course, Skill, applicationApi } from '../services/api'
 
 type FormData = {
   name: string
@@ -135,13 +137,14 @@ export default function TutorApplicationPage() {
       const current = JSON.parse(localStorage.getItem('currentUser') || '{}')
       const applicantId = current.id as number
       if (!applicantId) throw new Error('Not signed in as an applicant')
-      const allApps = await api.get('/applications')
+
+      const allApps = await applicationApi.getAllApplications()
       const duplicateWarnings: string[] = []
       const toSubmit: number[] = []
       for (let i = 0; i < courseIds.length; i++) {
         const cid = courseIds[i]
         const code = normalizedCodes[i]
-        const exists = (allApps.data as any[]).some(app =>
+        const exists = allApps.some(app =>
           app.applicant.id === applicantId &&
           app.course.id === cid &&
           app.role === form.role
