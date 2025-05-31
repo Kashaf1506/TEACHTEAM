@@ -1,6 +1,3 @@
-
-// pages/tutor-application.tsx
-
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import Header from '../components/Header'
@@ -138,8 +135,32 @@ export default function TutorApplicationPage() {
       const current = JSON.parse(localStorage.getItem('currentUser') || '{}')
       const applicantId = current.id as number
       if (!applicantId) throw new Error('Not signed in as an applicant')
+      const allApps = await api.get('/applications')
+      const duplicateWarnings: string[] = []
+      const toSubmit: number[] = []
+      for (let i = 0; i < courseIds.length; i++) {
+        const cid = courseIds[i]
+        const code = normalizedCodes[i]
+        const exists = (allApps.data as any[]).some(app =>
+          app.applicant.id === applicantId &&
+          app.course.id === cid &&
+          app.role === form.role
+        )
+        if (exists) {
+          duplicateWarnings.push(`${code} as ${form.role}`)
+        } else {
+          toSubmit.push(cid)
+        }
+      }
+      if (duplicateWarnings.length) {
+        alert(`You have already applied for: ${duplicateWarnings.join(', ')}`)
+      }
+      if (toSubmit.length === 0) {
+        setSubmitting(false)
+        return
+      }
       await Promise.all(
-        courseIds.map(courseId =>
+        toSubmit.map(courseId =>
           api.post('/applications', {
             applicantId,
             courseId,
