@@ -1,135 +1,155 @@
 
 // pages/tutor-application.tsx
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
-import Header from '../components/Header';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import { api, Course, Skill } from '../services/api';
+import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/router'
+import Header from '../components/Header'
+import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
+import { api, Course, Skill } from '../services/api'
 
 type FormData = {
-  name: string;
-  role: 'TUTOR' | 'LAB_ASSISTANT';
-  courseCodes: string;    // comma-separated
-  availability: 'Full-time' | 'Part-time';
-  skillNames: string;     // comma-separated
-  credentials: string;
-};
+  name: string
+  role: 'TUTOR' | 'LAB_ASSISTANT'
+  courseCodes: string[]
+  availability: 'Full-time' | 'Part-time'
+  skillNames: string
+  credentials: string
+}
 
 export default function TutorApplicationPage() {
-  const router = useRouter();
+  const router = useRouter()
   const [form, setForm] = useState<FormData>({
     name: '',
     role: 'TUTOR',
-    courseCodes: '',
+    courseCodes: [],
     availability: 'Full-time',
     skillNames: '',
     credentials: '',
-  });
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [skills, setSkills] = useState<Skill[]>([]);
-  const [loading, setLoading] = useState({ courses: true, skills: true });
-  const [submitting, setSubmitting] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  })
+  const [courses, setCourses] = useState<Course[]>([])
+  const [skills, setSkills] = useState<Skill[]>([])
+  const [loading, setLoading] = useState({ courses: true, skills: true })
+  const [submitting, setSubmitting] = useState(false)
+  const [showModal, setShowModal] = useState(false)
 
-  // 1️⃣ Load courses & skills once
+  const dummyCourseOptions = [
+    'COSC1001',
+    'COSC1002',
+    'COSC1003',
+    'COSC1004',
+    'COSC1005',
+    'COSC1006',
+    'COSC1007',
+    'COSC1008',
+    'COSC1009',
+    'COSC1010',
+  ]
+
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       try {
-        const res = await api.get<Course[]>('/courses');
-        setCourses(res.data);
+        const res = await api.get<Course[]>('/courses')
+        setCourses(res.data)
       } catch {
-        alert('Could not load courses');
+        alert('Could not load courses')
       } finally {
-        setLoading(l => ({ ...l, courses: false }));
+        setLoading(l => ({ ...l, courses: false }))
       }
-    })();
-    (async () => {
+    })()
+    ;(async () => {
       try {
-        const res = await api.get<Skill[]>('/skills');
-        setSkills(res.data);
+        const res = await api.get<Skill[]>('/skills')
+        setSkills(res.data)
       } catch {
-        alert('Could not load skills');
+        alert('Could not load skills')
       } finally {
-        setLoading(l => ({ ...l, skills: false }));
+        setLoading(l => ({ ...l, skills: false }))
       }
-    })();
-  }, []);
+    })()
+  }, [])
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    const { name, value } = e.target;
-    setForm(f => ({ ...f, [name]: value } as FormData));
-  };
+    const { name, value } = e.target
+    if (name === 'courseCodes') {
+      const code = value
+      setForm(f => {
+        const exists = f.courseCodes.includes(code)
+        const updated = exists
+          ? f.courseCodes.filter(c => c !== code)
+          : [...f.courseCodes, code]
+        return { ...f, courseCodes: updated }
+      })
+    } else {
+      setForm(f => ({ ...f, [name]: value } as any))
+    }
+  }
 
   const validate = () => {
-    if (!form.name.trim())        { alert('Enter your name'); return false; }
-    if (!form.courseCodes.trim()) { alert('Enter at least one course code'); return false; }
-    if (!form.credentials.trim()) { alert('Enter your credentials'); return false; }
-    return true;
-  };
+    if (!form.name.trim()) {
+      alert('Enter your name')
+      return false
+    }
+    if (form.courseCodes.length === 0) {
+      alert('Select at least one course')
+      return false
+    }
+    if (!form.credentials.trim()) {
+      alert('Enter your academic credentials')
+      return false
+    }
+    return true
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-    setSubmitting(true);
-
+    e.preventDefault()
+    if (!validate()) return
+    setSubmitting(true)
     try {
-      // — normalize & validate course codes
-      const codes = form.courseCodes
-        .split(',')
-        .map(s => s.trim().toUpperCase())
-        .filter(Boolean);
-      const invalid = codes.filter(c => !/^COSC\d{4}$/.test(c));
-      if (invalid.length) throw new Error(`Invalid course codes: ${invalid.join(', ')}`);
-
-      // — create missing courses
-      for (const code of codes) {
+      const normalizedCodes = form.courseCodes.map(c => c.trim().toUpperCase())
+      const invalid = normalizedCodes.filter(c => !/^COSC\d{4}$/.test(c))
+      if (invalid.length) {
+        throw new Error(`Invalid course codes: ${invalid.join(', ')}`)
+      }
+      for (const code of normalizedCodes) {
         if (!courses.find(c => c.code === code)) {
-          await api.post('/courses', { code, name: code });
+          await api.post('/courses', { code, name: code })
         }
       }
-      // — re-fetch courses
-      const cr = await api.get<Course[]>('/courses');
-      setCourses(cr.data);
-      const courseIds = codes.map(code => cr.data.find(c => c.code === code)!.id);
-
-      // — normalize skill names
+      const cr = await api.get<Course[]>('/courses')
+      setCourses(cr.data)
+      const courseIds = normalizedCodes.map(code =>
+        cr.data.find(c => c.code === code)!.id
+      )
       const names = form.skillNames
         .split(',')
         .map(s => s.trim())
-        .filter(Boolean);
-
-      // 🔧 **CREATE any missing skills**
+        .filter(Boolean)
       for (const name of names) {
         if (!skills.find(s => s.name === name)) {
-          await api.post('/skills', { name });
+          await api.post('/skills', { name })
         }
       }
-      // — re-fetch skills
-      const sr = await api.get<Skill[]>('/skills');
-      setSkills(sr.data);
-      const skillIds = names.map(name => sr.data.find(s => s.name === name)!.id);
-
-      // — get applicant ID
-      const current = JSON.parse(localStorage.getItem('currentUser') || '{}');
-      const applicantId = current.id as number;
-      if (!applicantId) throw new Error('Not signed in');
-
-      // 🔧 **POST each application** (now including role!)
+      const sr = await api.get<Skill[]>('/skills')
+      setSkills(sr.data)
+      const skillIds = names.map(name => sr.data.find(s => s.name === name)!.id)
+      const current = JSON.parse(localStorage.getItem('currentUser') || '{}')
+      const applicantId = current.id as number
+      if (!applicantId) throw new Error('Not signed in as an applicant')
       await Promise.all(
         courseIds.map(courseId =>
           api.post('/applications', {
             applicantId,
             courseId,
-            role: form.role,                // ← required!
+            role: form.role,
             availability: form.availability,
             academicCreds: form.credentials,
             skillIds,
           })
         )
+<<<<<<< HEAD
       );
 
       setShowModal(true);
@@ -139,122 +159,300 @@ export default function TutorApplicationPage() {
         errorMessage = err.message;
       }
       alert(errorMessage);
+=======
+      )
+      setShowModal(true)
+    } catch (err: any) {
+      alert(err.message || 'Submission failed')
+>>>>>>> b8ebdeb3 (Changed course options on application)
     } finally {
-      setSubmitting(false);
+      setSubmitting(false)
     }
-  };
+  }
 
   if (loading.courses || loading.skills) {
-    return <p className="loading">Loading…</p>;
+    return <p style={{ padding: '2rem', textAlign: 'center' }}>Loading…</p>
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        backgroundColor: '#fafafa',
+        fontFamily: 'Segoe UI, Roboto, sans-serif',
+      }}
+    >
       <Header />
       <Navbar />
-
-      <main style={{ flex: 1, padding: '2rem', maxWidth: '600px', margin: '0 auto' }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Tutor Application</h2>
-        <form onSubmit={handleSubmit}>
-          <label><strong>Full Name</strong></label>
-          <input
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            required
-            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
-          />
-
-          <label><strong>Role</strong></label>
-          <select
-            name="role"
-            value={form.role}
-            onChange={handleChange}
-            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
-          >
-            <option value="TUTOR">Tutor</option>
-            <option value="LAB_ASSISTANT">Lab Assistant</option>
-          </select>
-
-          <label><strong>Course Codes (comma-separated)</strong></label>
-          <input
-            name="courseCodes"
-            value={form.courseCodes}
-            onChange={handleChange}
-            placeholder="COSC1234, COSC2345"
-            required
-            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
-          />
-
-          <label><strong>Availability</strong></label>
-          <select
-            name="availability"
-            value={form.availability}
-            onChange={handleChange}
-            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
-          >
-            <option value="Full-time">Full-time</option>
-            <option value="Part-time">Part-time</option>
-          </select>
-
-          <label><strong>Skills (comma-separated)</strong></label>
-          <input
-            name="skillNames"
-            value={form.skillNames}
-            onChange={handleChange}
-            placeholder="JavaScript, Python"
-            style={{ width: '100%', padding: '.5rem', marginBottom: '1rem' }}
-          />
-
-          <label><strong>Academic Credentials</strong></label>
-          <input
-            name="credentials"
-            value={form.credentials}
-            onChange={handleChange}
-            required
-            placeholder="Software Engineering"
-            style={{ width: '100%', padding: '.5rem', marginBottom: '1.5rem' }}
-          />
-
-          <button
-            type="submit"
-            disabled={submitting}
+      <main
+        style={{
+          flex: 1,
+          padding: '2rem',
+          maxWidth: '600px',
+          margin: '0 auto',
+        }}
+      >
+        <div
+          style={{
+            background: '#ffffff',
+            borderRadius: '8px',
+            padding: '2rem',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+          }}
+        >
+          <h2
             style={{
-              width: '100%',
-              padding: '.75rem',
-              backgroundColor: '#6a561a',
-              color: 'white',
-              fontWeight: 600,
-              border: 'none',
-              borderRadius: '4px',
+              textAlign: 'center',
+              marginBottom: '1.5rem',
+              color: '#1f2f3e',
             }}
           >
-            {submitting ? 'Submitting…' : 'Submit Application'}
-          </button>
-        </form>
-      </main>
-
-      <Footer />
-
-      {showModal && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h2>Application Submitted</h2>
-            <p>Your application has been submitted successfully!</p>
-            <div className="modal-buttons">
-              <button
-                className="modal-button blue"
-                onClick={() => {
-                  setShowModal(false);
-                  router.push('/');
-                }}
-              >
-                OK
-              </button>
+            Tutor Application
+          </h2>
+          <form onSubmit={handleSubmit}>
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#6a561a',
+              }}
+            >
+              <strong>Full Name</strong>
+            </label>
+            <input
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              required
+              style={{
+                width: '100%',
+                padding: '.5rem',
+                marginBottom: '1rem',
+                border: '1px solid #cbd5e1',
+                borderRadius: '4px',
+                fontSize: '1rem',
+              }}
+            />
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#6a561a',
+              }}
+            >
+              <strong>Role</strong>
+            </label>
+            <select
+              name="role"
+              value={form.role}
+              onChange={handleChange}
+              style={{
+                width: '100%',
+                padding: '.5rem',
+                marginBottom: '1rem',
+                border: '1px solid #cbd5e1',
+                borderRadius: '4px',
+                fontSize: '1rem',
+                background: '#fff',
+              }}
+            >
+              <option value="TUTOR">Tutor</option>
+              <option value="LAB_ASSISTANT">Lab Assistant</option>
+            </select>
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#6a561a',
+              }}
+            >
+              <strong>Courses (select one or more)</strong>
+            </label>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.5rem',
+                marginBottom: '1rem',
+              }}
+            >
+              {dummyCourseOptions.map(code => (
+                <label
+                  key={code}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    color: '#333',
+                  }}
+                >
+                  <span>{code}</span>
+                  <input
+                    type="checkbox"
+                    name="courseCodes"
+                    value={code}
+                    checked={form.courseCodes.includes(code)}
+                    onChange={handleChange}
+                    style={{ transform: 'scale(1.2)' }}
+                  />
+                </label>
+              ))}
             </div>
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#6a561a',
+              }}
+            >
+              <strong>Availability</strong>
+            </label>
+            <select
+              name="availability"
+              value={form.availability}
+              onChange={handleChange}
+              style={{
+                width: '100%',
+                padding: '.5rem',
+                marginBottom: '1rem',
+                border: '1px solid #cbd5e1',
+                borderRadius: '4px',
+                fontSize: '1rem',
+                background: '#fff',
+              }}
+            >
+              <option value="Full-time">Full-time</option>
+              <option value="Part-time">Part-time</option>
+            </select>
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#6a561a',
+              }}
+            >
+              <strong>Skills (comma-separated)</strong>
+            </label>
+            <input
+              name="skillNames"
+              value={form.skillNames}
+              onChange={handleChange}
+              placeholder="JavaScript, Python"
+              style={{
+                width: '100%',
+                padding: '.5rem',
+                marginBottom: '1rem',
+                border: '1px solid #cbd5e1',
+                borderRadius: '4px',
+                fontSize: '1rem',
+              }}
+            />
+            <label
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                color: '#6a561a',
+              }}
+            >
+              <strong>Academic Credentials</strong>
+            </label>
+            <input
+              name="credentials"
+              value={form.credentials}
+              onChange={handleChange}
+              required
+              placeholder="Bachelor of Engineering"
+              style={{
+                width: '100%',
+                padding: '.5rem',
+                marginBottom: '1.5rem',
+                border: '1px solid #cbd5e1',
+                borderRadius: '4px',
+                fontSize: '1rem',
+              }}
+            />
+            <button
+              type="submit"
+              disabled={submitting}
+              style={{
+                width: '100%',
+                padding: '.75rem',
+                backgroundColor: '#6a561a',
+                color: '#fff',
+                fontWeight: 600,
+                border: 'none',
+                borderRadius: '4px',
+                fontSize: '1rem',
+                cursor: 'pointer',
+              }}
+            >
+              {submitting ? 'Submitting…' : 'Submit Application'}
+            </button>
+          </form>
+        </div>
+      </main>
+      <Footer />
+      {showModal && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            background: 'rgba(0,0,0,0.4)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 2000,
+          }}
+        >
+          <div
+            style={{
+              background: '#fff',
+              borderRadius: '8px',
+              padding: '2rem',
+              maxWidth: '400px',
+              width: '90%',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+              textAlign: 'center',
+            }}
+          >
+            <h2
+              style={{
+                marginBottom: '1rem',
+                color: '#1f2f3e',
+                fontSize: '1.5rem',
+              }}
+            >
+              Application Submitted
+            </h2>
+            <p style={{ marginBottom: '1.5rem', color: '#333' }}>
+              Your application has been submitted successfully!
+            </p>
+            <button
+              style={{
+                padding: '0.75rem 1.5rem',
+                backgroundColor: '#6a561a',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '4px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                fontSize: '1rem',
+              }}
+              onClick={() => {
+                setShowModal(false)
+                router.push('/')
+              }}
+            >
+              OK
+            </button>
           </div>
         </div>
       )}
     </div>
-  );
+  )
 }
