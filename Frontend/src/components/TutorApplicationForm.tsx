@@ -149,22 +149,10 @@ export default function TutorApplicationPage() {
             skillIds,
           })
         )
-<<<<<<< HEAD
-      );
-
-      setShowModal(true);
-    } catch (err: unknown) {
-      let errorMessage = 'Submission failed';
-      if (err instanceof Error) {
-        errorMessage = err.message;
-      }
-      alert(errorMessage);
-=======
       )
       setShowModal(true)
     } catch (err: any) {
       alert(err.message || 'Submission failed')
->>>>>>> b8ebdeb3 (Changed course options on application)
     } finally {
       setSubmitting(false)
     }
