@@ -89,67 +89,65 @@ export class ApplicantController {
     
 
     async signIn(request: Request, response: Response) {
-        const { email, password } = request.body;
-        
-        console.log('\n=== APPLICANT SIGNIN PROCESS START ===');
-        console.log('⏱️ Timestamp:', new Date().toISOString());
-        console.log('📩 Request body:', { email, password: password ? '*****' : 'MISSING' });
-    
-        if (!email || !password) {
-          console.log('❌ Validation failed - email or password missing');
-          return response.status(400).json({ message: "Email and password are required" });
-        }
-    
-        try {
-          console.log('🔍 Searching for applicant with email:', email);
-          const applicant = await this.applicantRepository.findOne({ where: { email } });
-    
-          if (!applicant) {
-            console.log('❌ No applicant found with email:', email);
-            return response.status(404).json({ 
-              message: "Applicant not found",
-              debug: { attemptedEmail: email }
-            });
-          }
-    
-          console.log('🔑 Applicant found, verifying password...');
-          // In production, you would compare hashed passwords
-          if (applicant.password !== password) {
-            console.log('❌ Password verification failed');
-            return response.status(401).json({ 
-              message: "Invalid credentials",
-              debug: { emailExists: true }
-            });
-          }
-    
-          console.log('✅ Authentication successful for applicant:', applicant.id);
-          // Generate token (placeholder)
-          const token = "generated-jwt-token";
-          
-          console.log('📤 Sending success response');
-          return response.json({
-            token,
-            user: {
-              id: applicant.id,
-              firstName: applicant.firstName,
-              lastName: applicant.lastName,
-              email: applicant.email,
-              joinDate: applicant.joinDate.toISOString() // Ensure this is included
-            },
-            debug: { authSuccessful: true }
-          });
-        } catch (error) {
-          console.error('🔥 SIGNIN ERROR:', error);
-          return response.status(500).json({ 
-            message: "Error signing in", 
-            error: error instanceof Error ? error.message : 'Unknown error',
-            debug: { errorOccurred: true }
-          });
-        } finally {
-          console.log('=== APPLICANT SIGNIN PROCESS END ===\n');
-        }
-      }
-    
+  const { email, password } = request.body;
+
+  console.log('\n=== APPLICANT SIGNIN PROCESS START ===');
+  console.log('⏱️ Timestamp:', new Date().toISOString());
+  console.log('📩 Request body:', { email, password: password ? '*****' : 'MISSING' });
+
+  if (!email || !password) {
+    console.log('❌ Validation failed - email or password missing');
+    return response.status(400).json({ message: "Email and password are required" });
+  }
+
+  try {
+    console.log('🔍 Searching for applicant with email:', email);
+    const applicant = await this.applicantRepository.findOne({ where: { email } });
+
+    if (!applicant) {
+      console.log('❌ No applicant found with email:', email);
+      return response.status(404).json({ 
+        message: "Applicant not found",
+        debug: { attemptedEmail: email }
+      });
+    }
+
+    console.log('🔑 Applicant found, verifying password...');
+    const isPasswordMatch = await bcrypt.compare(password, applicant.password);
+    if (!isPasswordMatch) {
+      console.log('❌ Password verification failed');
+      return response.status(401).json({ 
+        message: "Invalid credentials",
+        debug: { emailExists: true }
+      });
+    }
+
+    console.log('✅ Authentication successful for applicant:', applicant.id);
+    const token = "generated-jwt-token";
+
+    return response.json({
+      token,
+      user: {
+        id: applicant.id,
+        firstName: applicant.firstName,
+        lastName: applicant.lastName,
+        email: applicant.email,
+        joinDate: applicant.joinDate.toISOString()
+      },
+      debug: { authSuccessful: true }
+    });
+  } catch (error) {
+    console.error('🔥 SIGNIN ERROR:', error);
+    return response.status(500).json({ 
+      message: "Error signing in", 
+      error: error instanceof Error ? error.message : 'Unknown error',
+      debug: { errorOccurred: true }
+    });
+  } finally {
+    console.log('=== APPLICANT SIGNIN PROCESS END ===\n');
+  }
+}
+
   async update(request: Request, response: Response) {
     const id = parseInt(request.params.id);
     const { firstName, lastName, email } = request.body;
