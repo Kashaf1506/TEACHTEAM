@@ -1,4 +1,4 @@
-// src/controller/skill.controller.ts
+
 import { Request, Response } from "express";
 import { AppDataSource } from "../migrations/data-source";
 import { Skill } from "../entities/Skill";

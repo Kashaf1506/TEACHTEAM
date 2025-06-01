@@ -7,7 +7,6 @@ export class CourseController {
   private courseRepo = AppDataSource.getRepository(Course);
   private lcRepo     = AppDataSource.getRepository(LecturerCourse);
 
-  // allow listing all courses
   async all(req: Request, res: Response) {
     const courses = await this.courseRepo.find({
       relations: ["lecturerCourses", "applications"],
@@ -15,7 +14,7 @@ export class CourseController {
     return res.json(courses);
   }
 
-  // get one by id
+
   async one(req: Request, res: Response) {
     const id = parseInt(req.params.id, 10);
     const course = await this.courseRepo.findOne({
@@ -26,14 +25,14 @@ export class CourseController {
     return res.json(course);
   }
 
-  // POST /courses
+
   async save(req: Request, res: Response) {
     const { name, code } = req.body as { name: string; code: string };
     if (!name || !code) {
       return res.status(400).json({ message: "Name and code are required" });
     }
 
-    // validate format
+
     const codePattern = /^COSC\d{4}$/;
     if (!codePattern.test(code)) {
       return res
@@ -52,7 +51,7 @@ export class CourseController {
     }
   }
 
-  // PUT /courses/:id
+
   async update(req: Request, res: Response) {
     const id = parseInt(req.params.id, 10);
     const { name, code } = req.body as { name?: string; code?: string };
@@ -82,7 +81,7 @@ export class CourseController {
     }
   }
 
-  // DELETE /courses/:id
+
   async remove(req: Request, res: Response) {
     const id = parseInt(req.params.id, 10);
     const course = await this.courseRepo.findOne({ where: { id } });
@@ -92,7 +91,6 @@ export class CourseController {
     return res.json({ message: "Course removed successfully" });
   }
 
-  // GET /lecturer-courses/:lecturerId
   async lecturerCourses(req: Request, res: Response) {
     const lecturerId = parseInt(req.params.lecturerId, 10);
     try {

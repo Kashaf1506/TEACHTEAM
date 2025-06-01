@@ -13,7 +13,7 @@ export class ApplicationController {
   private skillRepo    = AppDataSource.getRepository(Skill);
   private appSkillRepo = AppDataSource.getRepository(ApplicationSkill);
 
-  // GET /applications
+
   async all(_req: Request, res: Response) {
     const apps = await this.appRepo.find({
       relations: ['applicant', 'course', 'skills', 'skills.skill'],
@@ -21,7 +21,7 @@ export class ApplicationController {
     return res.json(apps);
   }
 
-  // GET /applications/:id
+
   async one(req: Request, res: Response) {
     const id = Number(req.params.id);
     const app = await this.appRepo.findOne({
@@ -34,8 +34,7 @@ export class ApplicationController {
     return res.json(app);
   }
 
-  // GET /applications/filter
-  // Query parameters: lecturerId (required), name, course, availability, skills, sortBy
+
   async filter(req: Request, res: Response) {
     try {
       const lecturerId    = Number(req.query.lecturerId);
@@ -49,7 +48,7 @@ export class ApplicationController {
         return res.status(400).json({ message: 'Valid lecturerId is required' });
       }
 
-      // 1) Find all courses taught by this lecturer
+
       const lecturerCourses = await AppDataSource.getRepository('LecturerCourse').find({
         where: { lecturer: { id: lecturerId } },
         relations: ['course'],
@@ -59,7 +58,7 @@ export class ApplicationController {
         return res.json([]);
       }
 
-      // 2) Build QueryBuilder with joins + filters
+
       const qb = this.appRepo
         .createQueryBuilder('application')
         .leftJoinAndSelect('application.applicant', 'applicant')
@@ -109,7 +108,7 @@ export class ApplicationController {
 
       const filteredApps = await qb.getMany();
 
-      // 3) Map each result into the DTO shape expected by the front-end
+   
       const result = filteredApps.map((a) => ({
         id: a.id,
         name: `${a.applicant.firstName} ${a.applicant.lastName}`,
@@ -130,7 +129,7 @@ export class ApplicationController {
     }
   }
 
-  // POST /applications
+
   async save(req: Request, res: Response) {
     const {
       applicantId,
@@ -148,12 +147,12 @@ export class ApplicationController {
       skillIds?: unknown;
     };
 
-    // 1) Required-field check
+  
     if (!applicantId || !courseId || !role || !availability || !academicCreds) {
       return res.status(400).json({ message: 'Required fields missing' });
     }
 
-    // 2) Validate types & allowed values
+
     if (!Number.isInteger(applicantId) || applicantId <= 0) {
       return res.status(400).json({ message: 'Invalid applicantId' });
     }
@@ -185,7 +184,7 @@ export class ApplicationController {
     }
 
     try {
-      // 3) Ensure the applicant & course exist
+ 
       const [applicant, course] = await Promise.all([
         this.applRepo.findOne({ where: { id: applicantId } }),
         this.courseRepo.findOne({ where: { id: courseId } }),
@@ -194,7 +193,6 @@ export class ApplicationController {
         return res.status(404).json({ message: 'Applicant or Course not found' });
       }
 
-      // 4) Prevent duplicate (applicantId, courseId, role)
       const duplicate = await this.appRepo.findOne({
         where: {
           applicant: { id: applicantId },
@@ -208,7 +206,7 @@ export class ApplicationController {
           .json({ message: 'You have already applied for this course/role combination' });
       }
 
-      // 5) Create & save the new Application
+
       const application = this.appRepo.create({
         applicant,
         course,
@@ -218,7 +216,7 @@ export class ApplicationController {
       });
       const saved = await this.appRepo.save(application);
 
-      // 6) Link each skill
+
       if ((skillIds as number[]).length > 0) {
         const skillsFound = await this.skillRepo.findByIds(skillIds as number[]);
         const links = skillsFound.map((skill) =>
@@ -227,7 +225,7 @@ export class ApplicationController {
         await this.appSkillRepo.save(links);
       }
 
-      // 7) Return the newly‐created application (with relations)
+
       const full = await this.appRepo.findOne({
         where: { id: saved.id },
         relations: ['applicant', 'course', 'skills', 'skills.skill'],
@@ -239,7 +237,7 @@ export class ApplicationController {
     }
   }
 
-  // PUT /applications/:id
+
   async update(req: Request, res: Response) {
     const id = Number(req.params.id);
     const {
@@ -262,7 +260,6 @@ export class ApplicationController {
       return res.status(404).json({ message: 'Application not found' });
     }
 
-    // 1) If role is changing, ensure no duplicate (applicantId, courseId, newRole)
     if (role !== undefined && role !== application.role) {
       const allowedRoles = Object.values(ApplicationRole);
       if (!allowedRoles.includes(role)) {
@@ -298,7 +295,7 @@ export class ApplicationController {
     }
 
     try {
-      // 2) Re-link skills if provided
+     
       if (Array.isArray(skillIds)) {
         for (const sid of skillIds) {
           if (!Number.isInteger(sid) || sid <= 0) {
@@ -313,10 +310,10 @@ export class ApplicationController {
         await this.appSkillRepo.save(links);
       }
 
-      // 3) Save the updated application
+   
       await this.appRepo.save(application);
 
-      // 4) Return the updated full object
+
       const full = await this.appRepo.findOne({
         where: { id },
         relations: ['applicant', 'course', 'skills', 'skills.skill'],
@@ -328,7 +325,7 @@ export class ApplicationController {
     }
   }
 
-  // DELETE /applications/:id
+
   async remove(req: Request, res: Response) {
     const id = Number(req.params.id);
     const app = await this.appRepo.findOne({ where: { id } });
@@ -339,7 +336,7 @@ export class ApplicationController {
     return res.json({ message: 'Application removed successfully' });
   }
 
-  // GET /applications/course/:courseId
+
   async courseApplications(req: Request, res: Response) {
     const courseId = Number(req.params.courseId);
     try {

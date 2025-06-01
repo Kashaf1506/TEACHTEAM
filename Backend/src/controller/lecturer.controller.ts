@@ -17,7 +17,7 @@ export class LecturerController {
     const id = parseInt(request.params.id);
     const lecturer = await this.lecturerRepository.findOne({
       where: { id },
-      select: ['id', 'firstName', 'lastName', 'email', 'joinDate'] // Include joinDate
+      select: ['id', 'firstName', 'lastName', 'email', 'joinDate'] 
     });
   
     if (!lecturer) {
@@ -64,8 +64,8 @@ export class LecturerController {
 
       const savedLecturer = await this.lecturerRepository.save(lecturer);
       
-      // In a real app, you would generate a JWT token here
-      const token = "generated-jwt-token"; // Placeholder
+    
+      const token = "generated-jwt-token"; 
       
       return response.status(201).json({
         token,
