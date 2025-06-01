@@ -9,7 +9,7 @@ This is a Tutor Management System that allows users to sign in, and manage tutor
 First, run the development server:
 run npm install --save-dev @types/react
 run npm install next react react-dom
-
+Sign in to the database using the details in backend data_source.ts
 ```bash
 npm run dev
 # or
@@ -27,9 +27,8 @@ Once the application is running, you can:
 - **Apply to Become a Tutor**: Once logged in, apply to become a tutor or view the applicants.
 - **Sign Out**: Log out of your account.
 
-GitHub URL: https://github.com/rmit-fsd-2025-s1/s4104802-s4033877-a2#
+GitHub URL: https://github.com/rmit-fsd-2025-s1/s4104802-s4033877-a2
 
-Info to sign-in to the page: {"email":"Janedoe21@gmail.com","password":"Doe@12345"}
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 

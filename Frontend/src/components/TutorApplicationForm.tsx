@@ -82,7 +82,7 @@ export default function TutorApplicationPage() {
         return { ...f, courseCodes: updated }
       })
     } else {
-      setForm(f => ({ ...f, [name]: value } as any))
+      setForm(f => ({ ...f, [name]: value } as FormData))
     }
   }
 
@@ -175,8 +175,10 @@ export default function TutorApplicationPage() {
         )
       )
       setShowModal(true)
-    } catch (err: any) {
-      alert(err.message || 'Submission failed')
+    } catch (err: unknown) {
+      const errorMsg =
+    err instanceof Error ? err.message : 'Submission failed'
+  alert(errorMsg)
     } finally {
       setSubmitting(false)
     }
