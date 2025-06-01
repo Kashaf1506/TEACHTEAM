@@ -45,8 +45,8 @@ export class ApplicationController {
       const skillsTerm    = (req.query.skills as string) || '';
       const sortBy        = (req.query.sortBy as string) || '';
 
-      if (!lecturerId) {
-        return res.status(400).json({ message: 'lecturerId is required' });
+      if (!lecturerId || !Number.isInteger(lecturerId) || lecturerId <= 0) {
+        return res.status(400).json({ message: 'Valid lecturerId is required' });
       }
 
       // 1) Find all courses taught by this lecturer
@@ -56,7 +56,7 @@ export class ApplicationController {
       });
       const taughtCourseIds = lecturerCourses.map((lc: any) => lc.course.id);
       if (taughtCourseIds.length === 0) {
-        return res.json([]); 
+        return res.json([]);
       }
 
       // 2) Build QueryBuilder with joins + filters
@@ -145,15 +145,47 @@ export class ApplicationController {
       role: ApplicationRole;
       availability: string;
       academicCreds: string;
-      skillIds?: number[];
+      skillIds?: unknown;
     };
 
+    // 1) Required-field check
     if (!applicantId || !courseId || !role || !availability || !academicCreds) {
       return res.status(400).json({ message: 'Required fields missing' });
     }
 
+    // 2) Validate types & allowed values
+    if (!Number.isInteger(applicantId) || applicantId <= 0) {
+      return res.status(400).json({ message: 'Invalid applicantId' });
+    }
+    if (!Number.isInteger(courseId) || courseId <= 0) {
+      return res.status(400).json({ message: 'Invalid courseId' });
+    }
+
+    const allowedRoles = Object.values(ApplicationRole);
+    if (!allowedRoles.includes(role)) {
+      return res.status(400).json({ message: "Invalid role. Must be 'TUTOR' or 'LAB_ASSISTANT'." });
+    }
+
+    const allowedAvail = ['Full-time', 'Part-time'];
+    if (!allowedAvail.includes(availability)) {
+      return res.status(400).json({ message: "Invalid availability. Must be 'Full-time' or 'Part-time'." });
+    }
+
+    if (typeof academicCreds !== 'string' || academicCreds.trim().length === 0) {
+      return res.status(400).json({ message: 'Academic credentials cannot be empty.' });
+    }
+
+    if (!Array.isArray(skillIds)) {
+      return res.status(400).json({ message: 'skillIds must be an array of numbers.' });
+    }
+    for (const sid of skillIds as any[]) {
+      if (!Number.isInteger(sid) || sid <= 0) {
+        return res.status(400).json({ message: `Invalid skillId: ${sid}` });
+      }
+    }
+
     try {
-      // 1) Ensure the applicant & course exist
+      // 3) Ensure the applicant & course exist
       const [applicant, course] = await Promise.all([
         this.applRepo.findOne({ where: { id: applicantId } }),
         this.courseRepo.findOne({ where: { id: courseId } }),
@@ -162,7 +194,7 @@ export class ApplicationController {
         return res.status(404).json({ message: 'Applicant or Course not found' });
       }
 
-      // 2) Prevent a duplicate (applicantId, courseId, role)
+      // 4) Prevent duplicate (applicantId, courseId, role)
       const duplicate = await this.appRepo.findOne({
         where: {
           applicant: { id: applicantId },
@@ -176,7 +208,7 @@ export class ApplicationController {
           .json({ message: 'You have already applied for this course/role combination' });
       }
 
-      // 3) Create & save the new Application
+      // 5) Create & save the new Application
       const application = this.appRepo.create({
         applicant,
         course,
@@ -186,16 +218,16 @@ export class ApplicationController {
       });
       const saved = await this.appRepo.save(application);
 
-      // 4) Link each skill
-      if (skillIds.length) {
-        const skills = await this.skillRepo.findByIds(skillIds);
-        const links = skills.map((skill) =>
+      // 6) Link each skill
+      if ((skillIds as number[]).length > 0) {
+        const skillsFound = await this.skillRepo.findByIds(skillIds as number[]);
+        const links = skillsFound.map((skill) =>
           this.appSkillRepo.create({ application: saved, skill })
         );
         await this.appSkillRepo.save(links);
       }
 
-      // 5) Return the newly‐created application (with relations)
+      // 7) Return the newly‐created application (with relations)
       const full = await this.appRepo.findOne({
         where: { id: saved.id },
         relations: ['applicant', 'course', 'skills', 'skills.skill'],
@@ -232,6 +264,10 @@ export class ApplicationController {
 
     // 1) If role is changing, ensure no duplicate (applicantId, courseId, newRole)
     if (role !== undefined && role !== application.role) {
+      const allowedRoles = Object.values(ApplicationRole);
+      if (!allowedRoles.includes(role)) {
+        return res.status(400).json({ message: "Invalid role. Must be 'TUTOR' or 'LAB_ASSISTANT'." });
+      }
       const duplicate = await this.appRepo.findOne({
         where: {
           applicant: { id: application.applicant.id },
@@ -247,12 +283,28 @@ export class ApplicationController {
       application.role = role;
     }
 
-    if (availability !== undefined)    application.availability = availability;
-    if (academicCreds !== undefined)    application.academicCreds = academicCreds;
+    if (availability !== undefined) {
+      const allowedAvail = ['Full-time', 'Part-time'];
+      if (!allowedAvail.includes(availability)) {
+        return res.status(400).json({ message: "Invalid availability. Must be 'Full-time' or 'Part-time'." });
+      }
+      application.availability = availability;
+    }
+    if (academicCreds !== undefined) {
+      if (typeof academicCreds !== 'string' || academicCreds.trim().length === 0) {
+        return res.status(400).json({ message: 'Academic credentials cannot be empty.' });
+      }
+      application.academicCreds = academicCreds;
+    }
 
     try {
       // 2) Re-link skills if provided
       if (Array.isArray(skillIds)) {
+        for (const sid of skillIds) {
+          if (!Number.isInteger(sid) || sid <= 0) {
+            return res.status(400).json({ message: `Invalid skillId: ${sid}` });
+          }
+        }
         await this.appSkillRepo.delete({ application: { id } });
         const skillsFound = await this.skillRepo.findByIds(skillIds);
         const links = skillsFound.map((skill) =>
