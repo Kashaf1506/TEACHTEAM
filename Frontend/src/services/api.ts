@@ -43,6 +43,16 @@ export interface Skill {
   name: string;
 }
 
+export interface FilteredApplication {
+  id: number;
+  name: string;
+  role: string;
+  course: string;
+  availability: string;
+  skills: string;
+  credentials: string;
+}
+
 export const applicantApi = {
   getAllApplicants: async (): Promise<Applicant[]> => {
     const res = await api.get<Applicant[]>("/applicants");
@@ -61,10 +71,7 @@ export const applicantApi = {
     const res = await api.post("/applicants/signup", input);
     return res.data;
   },
-  signInApplicant: async (creds: {
-    email: string;
-    password: string;
-  }) => {
+  signInApplicant: async (creds: { email: string; password: string }) => {
     const res = await api.post("/applicants/signin", creds);
     return res.data;
   },
@@ -98,10 +105,7 @@ export const lecturerApi = {
     const res = await api.post("/lecturers/signup", input);
     return res.data;
   },
-  signInLecturer: async (creds: {
-    email: string;
-    password: string;
-  }) => {
+  signInLecturer: async (creds: { email: string; password: string }) => {
     const res = await api.post("/lecturers/signin", creds);
     return res.data;
   },
@@ -180,9 +184,18 @@ export const applicationApi = {
   getApplicationsByCourse: async (
     courseId: number
   ): Promise<Application[]> => {
-    const res = await api.get<Application[]>(
-      `/applications/course/${courseId}`
-    );
+    const res = await api.get<Application[]>(`/applications/course/${courseId}`);
+    return res.data;
+  },
+  getFilteredApplications: async (params: {
+    lecturerId: number;
+    name?: string;
+    course?: string;
+    availability?: string;
+    skills?: string;
+    sortBy?: string;
+  }): Promise<FilteredApplication[]> => {
+    const res = await api.get<FilteredApplication[]>("/applications/filter", { params });
     return res.data;
   },
 };
@@ -216,9 +229,7 @@ export const relationshipApi = {
   getLecturerCourses: async (
     lecturerId: number
   ): Promise<Course[]> => {
-    const res = await api.get<Course[]>(
-      `/lecturer-courses/${lecturerId}`
-    );
+    const res = await api.get<Course[]>(`/lecturer-courses/${lecturerId}`);
     return res.data;
   },
 
