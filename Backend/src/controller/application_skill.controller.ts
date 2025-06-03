@@ -9,13 +9,13 @@ export class ApplicationSkillController {
   private skillRepo = AppDataSource.getRepository(Skill);
   private appSkillRepo = AppDataSource.getRepository(ApplicationSkill);
 
-  // GET /application-skills
+
   async all(_req: Request, res: Response) {
     const all = await this.appSkillRepo.find({ relations: ["application", "skill"] });
     return res.json(all);
   }
 
-  // POST /application-skills
+  
   async save(req: Request, res: Response) {
     const { applicationId, skillId } = req.body as {
       applicationId: number;
@@ -25,7 +25,7 @@ export class ApplicationSkillController {
       return res.status(400).json({ message: "applicationId and skillId required" });
     }
 
-    // verify existence
+
     const [app, skill] = await Promise.all([
       this.applicationRepo.findOneBy({ id: applicationId }),
       this.skillRepo.findOneBy({ id: skillId }),
@@ -34,13 +34,13 @@ export class ApplicationSkillController {
       return res.status(404).json({ message: "Application or Skill not found" });
     }
 
-    // create link
+
     const link = this.appSkillRepo.create({ application: app, skill });
     const saved = await this.appSkillRepo.save(link);
     return res.status(201).json(saved);
   }
 
-  // DELETE /application-skills
+ 
   async remove(req: Request, res: Response) {
     const { applicationId, skillId } = req.body as {
       applicationId: number;

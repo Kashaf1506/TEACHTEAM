@@ -50,7 +50,7 @@ export class LecturerCourseController {
 
   async assign(req: Request, res: Response) {
     const { lecturerId, courseId } = req.body;
-    // optional: check they aren’t already assigned
+
     const exists = await this.lcRepo.findOneBy({ lecturer: { id: lecturerId }, course: { id: courseId } });
     if (exists) return res.status(409).json({ message: "Already assigned." });
   
@@ -65,7 +65,6 @@ export class LecturerCourseController {
       where: { lecturer: { id: lecturerId } },
       relations: ["course"]
     });
-    // return just the courses
     const courses = assignments.map(a => a.course);
     return res.json(courses);
   }
