@@ -11,6 +11,9 @@ import { Skill } from '../entities/Skill';
 import { ApplicationSkill } from '../entities/ApplicationSkill';
 import { LecturerCourse } from '../entities/LecturerCourse';
 
+
+
+
 export const AppDataSource = new DataSource({
   type: 'mysql',
   host: process.env.DB_HOST,
