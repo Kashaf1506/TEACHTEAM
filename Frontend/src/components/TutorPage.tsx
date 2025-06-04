@@ -15,8 +15,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-// … other imports
-import { applicationApi, relationshipApi, tutorApi } from "../services/api"; // ← ADD tutorApi import
+import { applicationApi, relationshipApi, tutorApi } from "../services/api";
 import styles from "./TutorPage.module.css";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
@@ -39,6 +38,8 @@ type TutorApplication = {
 };
 
 const TutorPage: React.FC = () => {
+  const router = useRouter();
+
   const [applications, setApplications] = useState<TutorApplication[]>([]);
   const [filteredApps, setFilteredApps] = useState<TutorApplication[]>([]);
   const [search, setSearch] = useState<SearchFields>({
@@ -48,12 +49,17 @@ const TutorPage: React.FC = () => {
     skills: "",
   });
   const [sortBy, setSortBy] = useState<string>("");
+
   const [rankings, setRankings] = useState<Record<number, string>>({});
   const [comments, setComments] = useState<Record<number, string>>({});
   const [selections, setSelections] = useState<Record<number, boolean>>({});
-  const [submitted, setSubmitted] = useState<boolean>(false);
-  const [showModal, setShowModal] = useState<boolean>(false);
 
+  const [submitted, setSubmitted] = useState<boolean>(false);
+  const [showSuccessModal, setShowSuccessModal] = useState<boolean>(false);
+  const [showErrorModal, setShowErrorModal] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string>("");
+
+  // Load all applications for this lecturer
   useEffect(() => {
     const lec = JSON.parse(localStorage.getItem("currentLecturer") || "{}");
     const lecturerId = lec.id as number;
@@ -92,7 +98,7 @@ const TutorPage: React.FC = () => {
       .catch(() => alert("Failed to load applications"));
   }, []);
 
-  // — Filtering & sorting (unchanged) …
+  // Filter & sort logic
   useEffect(() => {
     let out = [...applications];
     if (search.name) {
@@ -125,22 +131,27 @@ const TutorPage: React.FC = () => {
     setFilteredApps(out);
   }, [search, sortBy, applications]);
 
-  // — Handlers unchanged except handleSubmit below …
+  // Handlers for search, sort, ranking, comment, selection
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setSearch((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) =>
     setSortBy(e.target.value);
-  const handleRankChange = (id: number, val: string) =>
-    setRankings((p) => ({ ...p, [id]: val }));
-  const handleCommentChange = (id: number, val: string) =>
-    setComments((p) => ({ ...p, [id]: val }));
-  const handleSelectionChange = (id: number, checked: boolean) =>
-    setSelections((p) => ({ ...p, [id]: checked }));
 
+  const handleRankChange = (id: number, val: string) =>
+    setRankings((prev) => ({ ...prev, [id]: val }));
+
+  const handleCommentChange = (id: number, val: string) =>
+    setComments((prev) => ({ ...prev, [id]: val }));
+
+  const handleSelectionChange = (id: number, checked: boolean) =>
+    setSelections((prev) => ({ ...prev, [id]: checked }));
+
+  // Submit handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Basic validation: at least one selection must be checked
+    // Gather which application IDs are selected
     const selectedAppIds = Object.keys(selections)
       .filter((appId) => selections[Number(appId)])
       .map((idStr) => Number(idStr));
@@ -150,18 +161,14 @@ const TutorPage: React.FC = () => {
       return;
     }
 
-    // Build an array of { applicationId, rank, comment }
-    const submissionsPayload = selectedAppIds.map((appId) => {
-      const rankValue = Number(rankings[appId] || 0);
-      const commentValue = comments[appId] || "";
-      return {
-        applicationId: appId,
-        rank: rankValue,
-        comment: commentValue,
-      };
-    });
+    // Build payload of { applicationId, rank, comment } objects
+    const submissionsPayload = selectedAppIds.map((appId) => ({
+      applicationId: appId,
+      rank: Number(rankings[appId] || 0),
+      comment: comments[appId] || "",
+    }));
 
-    // Retrieve current lecturer’s ID from localStorage
+    // Get current lecturer ID from localStorage
     const lec = JSON.parse(localStorage.getItem("currentLecturer") || "{}");
     const lecturerId = lec.id as number;
     if (!lecturerId) {
@@ -172,27 +179,31 @@ const TutorPage: React.FC = () => {
     setSubmitted(true);
 
     try {
-      // —— NEW: Call the tutorApi to create the selections in the backend
-      const responseData = await tutorApi.createTutorSelections({
+      // Attempt to create tutor selections
+      await tutorApi.createTutorSelections({
         lecturerId,
         submissions: submissionsPayload,
       });
 
-      console.log("Tutor selections saved:", responseData);
-      setShowModal(true);
+      // If successful, show success modal
+      setShowSuccessModal(true);
     } catch (error: any) {
-      console.error("Error saving tutor selections:", error);
-      alert(
-        `Failed to save your selections. ${
-          error.response?.data?.message || error.message || ""
-        }`
-      );
-      // If you want to revert `submitted` (so the summary doesn’t show), do so here:
+      // If conflict (duplicate submission), show error modal with fixed message
+      if (error.response && error.response.status === 409) {
+        setErrorMessage("Duplicate submissions are not allowed");
+        setShowErrorModal(true);
+      } else {
+        // Other errors can use a generic message
+        setErrorMessage(
+          error.response?.data?.message || "Failed to save your selections."
+        );
+        setShowErrorModal(true);
+      }
       setSubmitted(false);
     }
   };
 
-  // — Summary & chart logic unchanged …
+  // Compute selection summary and chart data (unchanged)
   const counts: Record<number, number> = {};
   applications.forEach((app) => {
     counts[app.id] = 0;
@@ -245,7 +256,6 @@ const TutorPage: React.FC = () => {
     ],
   };
 
-  // ——————————————— JSX (no changes except form’s onSubmit is still handleSubmit) ———————————————
   return (
     <div className={styles.tutorPageRoot}>
       <Header />
@@ -409,14 +419,34 @@ const TutorPage: React.FC = () => {
 
       <Footer />
 
-      {showModal && (
+      {/* Success Modal */}
+      {showSuccessModal && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
-            <h2>Success!</h2>
-            <p>Your selections have been submitted.</p>
+            <h2>Application Submitted</h2>
+            <p>Your selections have been submitted successfully!</p>
             <button
               className={styles.modalButton}
-              onClick={() => setShowModal(false)}
+              onClick={() => {
+                setShowSuccessModal(false);
+                router.push("/");
+              }}
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Error Modal */}
+      {showErrorModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <h2>Submission Error</h2>
+            <p>{errorMessage}</p>
+            <button
+              className={styles.modalButton}
+              onClick={() => setShowErrorModal(false)}
             >
               OK
             </button>

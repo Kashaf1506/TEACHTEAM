@@ -1,5 +1,3 @@
-
-
 import { Request, Response } from "express";
 import { AppDataSource } from "../migrations/data-source";
 import { Lecturer } from "../entities/Lecturer";
@@ -7,12 +5,11 @@ import { Application } from "../entities/Application";
 import { TutorSelection } from "../entities/TutorSelection";
 
 export class TutorSelectionController {
-
   private tutorSelectionRepo = AppDataSource.getRepository(TutorSelection);
   private lecturerRepo = AppDataSource.getRepository(Lecturer);
   private applicationRepo = AppDataSource.getRepository(Application);
 
- 
+
   async createBulk(request: Request, response: Response) {
     const { lecturerId, submissions } = request.body as {
       lecturerId: number;
@@ -23,45 +20,58 @@ export class TutorSelectionController {
     if (!lecturerId || !Array.isArray(submissions) || submissions.length === 0) {
       return response
         .status(400)
-        .json({ message: "lecturerId and at least one submission are required" });
+        .json({ message: "lecturerId and at least one submission are required." });
     }
 
     try {
 
       const lecturer = await this.lecturerRepo.findOne({ where: { id: lecturerId } });
       if (!lecturer) {
-        return response.status(404).json({ message: "Lecturer not found" });
+        return response.status(404).json({ message: "Lecturer not found." });
       }
 
-      const toSave: TutorSelection[] = [];
-
       for (const sub of submissions) {
-        const { applicationId, rank, comment } = sub;
+        const { applicationId } = sub;
 
-  
         const application = await this.applicationRepo.findOne({
           where: { id: applicationId },
         });
         if (!application) {
           return response
             .status(404)
-            .json({ message: `Application ID ${applicationId} not found` });
+            .json({ message: `Application ID ${applicationId} not found.` });
         }
 
+        const existing = await this.tutorSelectionRepo.findOne({
+          where: {
+            lecturer: { id: lecturerId },
+            application: { id: applicationId },
+          },
+        });
+        if (existing) {
 
-        const ts = new TutorSelection();
-        ts.lecturer = lecturer;
-        ts.application = application;
-        ts.rank = rank;
-        ts.comment = comment;
-
-
-        toSave.push(ts);
+          return response
+            .status(409)
+            .json({
+              message: `Duplicate submission not allowed: lecturer ${lecturerId} has already submitted for application ${applicationId}.`,
+            });
+        }
       }
 
+      const toSave: TutorSelection[] = submissions.map((sub) => {
+        const ts = new TutorSelection();
+        ts.lecturer = lecturer; 
+        ts.application = { id: sub.applicationId } as Application;
+        ts.rank = sub.rank;
+        ts.comment = sub.comment;
+
+        return ts;
+      });
+
       const savedRows = await this.tutorSelectionRepo.save(toSave);
+
       return response.status(201).json({
-        message: "Tutor selections saved successfully",
+        message: "Tutor selections saved successfully.",
         createdCount: savedRows.length,
         selections: savedRows,
       });
@@ -69,15 +79,15 @@ export class TutorSelectionController {
       console.error("Error in createBulk:", error);
       return response
         .status(500)
-        .json({ message: "Error saving tutor selections", error });
+        .json({ message: "Error saving tutor selections.", error });
     }
   }
 
- 
+
   async getByLecturer(request: Request, response: Response) {
     const lecturerId = Number(request.params.lecturerId);
     if (isNaN(lecturerId)) {
-      return response.status(400).json({ message: "Invalid lecturerId" });
+      return response.status(400).json({ message: "Invalid lecturerId." });
     }
 
     try {
@@ -90,7 +100,7 @@ export class TutorSelectionController {
       console.error("Error in getByLecturer:", error);
       return response
         .status(500)
-        .json({ message: "Error retrieving selections", error });
+        .json({ message: "Error retrieving selections.", error });
     }
   }
 }
