@@ -1,7 +1,6 @@
 // frontend/src/pages/tutor-page.tsx
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/router";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -38,7 +37,7 @@ type TutorApplication = {
 };
 
 const TutorPage: React.FC = () => {
-  const router = useRouter();
+  
 
   const [applications, setApplications] = useState<TutorApplication[]>([]);
   const [filteredApps, setFilteredApps] = useState<TutorApplication[]>([]);
@@ -187,20 +186,29 @@ const TutorPage: React.FC = () => {
 
       // If successful, show success modal
       setShowSuccessModal(true);
-    } catch (error: any) {
-      // If conflict (duplicate submission), show error modal with fixed message
-      if (error.response && error.response.status === 409) {
-        setErrorMessage("Duplicate submissions are not allowed");
-        setShowErrorModal(true);
-      } else {
-        // Other errors can use a generic message
-        setErrorMessage(
-          error.response?.data?.message || "Failed to save your selections."
-        );
-        setShowErrorModal(true);
-      }
-      setSubmitted(false);
+      } catch (err: unknown) {
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "response" in err &&
+    typeof (err as { response?: { status: number; data?: { message?: string } } }).response?.status === "number"
+  ) {
+    const response = (err as { response: { status: number; data?: { message?: string } } }).response;
+    const status = response.status;
+
+    if (status === 409) {
+      setErrorMessage("Duplicate submissions are not allowed");
+    } else {
+      setErrorMessage(response.data?.message || "Failed to save your selections.");
     }
+    setShowErrorModal(true);
+  } else {
+    setErrorMessage("An unexpected error occurred.");
+    setShowErrorModal(true);
+  }
+  setSubmitted(false);
+}
+
   };
 
   // Compute selection summary and chart data (unchanged)
@@ -429,7 +437,6 @@ const TutorPage: React.FC = () => {
               className={styles.modalButton}
               onClick={() => {
                 setShowSuccessModal(false);
-                router.push("/");
               }}
             >
               OK

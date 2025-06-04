@@ -123,16 +123,22 @@ export default function TutorApplicationPage() {
         if (!courses.find((c) => c.code === code)) {
           try {
             await api.post("/courses", { code, name: code });
-          } catch (err: any) {
-            // If MySQL complains “Duplicate entry”, the server returns 400 or 409.
-            // Ignore that and move on.
+          } catch (err) {
+            const error = err as unknown;
             if (
-              err.response?.status === 400 ||
-              err.response?.status === 409
+              typeof error === 'object' &&
+              error !== null &&
+              ("response" in error &&
+  typeof (error as { response: { status: number } }).response?.status === "number" &&
+  (
+    (error as { response: { status: number } }).response.status === 400 ||
+    (error as { response: { status: number } }).response.status === 409
+  )
+)
             ) {
-              // course already existed
+              // skill already existed
             } else {
-              throw err;
+              throw error;
             }
           }
         }
@@ -154,15 +160,25 @@ export default function TutorApplicationPage() {
         if (!skills.find((s) => s.name === name)) {
           try {
             await api.post("/skills", { name });
-          } catch (err: any) {
+                    } catch (err) {
+            const error = err as unknown;
             if (
-              err.response?.status === 400 ||
-              err.response?.status === 409
+              typeof error === 'object' &&
+              error !== null &&
+              ("response" in error &&
+  typeof (error as { response: { status: number } }).response?.status === "number" &&
+  (
+    (error as { response: { status: number } }).response.status === 400 ||
+    (error as { response: { status: number } }).response.status === 409
+  )
+)
+
             ) {
-              // skill already existed
+              // course already existed
             } else {
-              throw err;
+              throw error;
             }
+
           }
         }
       }
@@ -217,15 +233,23 @@ export default function TutorApplicationPage() {
             academicCreds: form.credentials,
             skillIds,
           });
-        } catch (err: any) {
-          // If server returns 409, it’s a duplicate application on the backend
-          if (err.response?.status === 409) {
+                } catch (err) {
+          const error = err as unknown;
+          if (
+            typeof error === 'object' &&
+            error !== null &&
+            'response' in error &&
+typeof (error as { response: { status: number } }).response?.status === "number" &&
+(error as { response: { status: number } }).response.status === 409
+
+          ) {
             setShowErrorModal(true);
             setSubmitting(false);
             return;
           } else {
-            throw err;
+            throw error;
           }
+
         }
       }
 

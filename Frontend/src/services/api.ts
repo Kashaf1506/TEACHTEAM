@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 export const api = axios.create({
@@ -51,6 +50,12 @@ export interface FilteredApplication {
   availability: string;
   skills: string;
   credentials: string;
+}
+
+export interface TutorSelection {
+  applicationId: number;
+  rank: number;
+  comment: string;
 }
 
 export const applicantApi = {
@@ -268,35 +273,25 @@ export const relationshipApi = {
 
 // ———————— NEW: tutorApi ————————
 export const tutorApi = {
-  /**
-   * Save a batch of tutor selections
-   * POST /tutor-selections
-   * Body: { lecturerId: number, submissions: Array<{ applicationId: number; rank: number; comment: string }> }
-   */
   createTutorSelections: async (payload: {
     lecturerId: number;
     submissions: Array<{ applicationId: number; rank: number; comment: string }>;
   }): Promise<{
     message: string;
     createdCount: number;
-    selections: any[];
+    selections: TutorSelection[];
   }> => {
-    // ← Here we explicitly tell Axios the expected return‐type:
     const res = await api.post<{
       message: string;
       createdCount: number;
-      selections: any[];
+      selections: TutorSelection[];
     }>("/tutor-selections", payload);
 
     return res.data;
   },
 
-  /**
-   * (Optional) Retrieve all selections by a given lecturer
-   * GET /tutor-selections/:lecturerId
-   */
-  getSelectionsByLecturer: async (lecturerId: number): Promise<any[]> => {
-    const res = await api.get<any[]>(`/tutor-selections/${lecturerId}`);
+  getSelectionsByLecturer: async (lecturerId: number): Promise<TutorSelection[]> => {
+    const res = await api.get<TutorSelection[]>(`/tutor-selections/${lecturerId}`);
     return res.data;
   },
 };
