@@ -265,3 +265,38 @@ export const relationshipApi = {
     );
   },
 };
+
+// ———————— NEW: tutorApi ————————
+export const tutorApi = {
+  /**
+   * Save a batch of tutor selections
+   * POST /tutor-selections
+   * Body: { lecturerId: number, submissions: Array<{ applicationId: number; rank: number; comment: string }> }
+   */
+  createTutorSelections: async (payload: {
+    lecturerId: number;
+    submissions: Array<{ applicationId: number; rank: number; comment: string }>;
+  }): Promise<{
+    message: string;
+    createdCount: number;
+    selections: any[];
+  }> => {
+    // ← Here we explicitly tell Axios the expected return‐type:
+    const res = await api.post<{
+      message: string;
+      createdCount: number;
+      selections: any[];
+    }>("/tutor-selections", payload);
+
+    return res.data;
+  },
+
+  /**
+   * (Optional) Retrieve all selections by a given lecturer
+   * GET /tutor-selections/:lecturerId
+   */
+  getSelectionsByLecturer: async (lecturerId: number): Promise<any[]> => {
+    const res = await api.get<any[]>(`/tutor-selections/${lecturerId}`);
+    return res.data;
+  },
+};

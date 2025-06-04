@@ -1,7 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from 'typeorm';
-import { Applicant } from "./Applicant";
+import { Applicant } from './Applicant';
 import { Course } from './Course';
 import { ApplicationSkill } from './ApplicationSkill';
+import { TutorSelection } from './TutorSelection';  
 
 export enum ApplicationRole {
   TUTOR = 'tutor',
@@ -23,11 +24,14 @@ export class Application {
   role!: ApplicationRole;
 
   @Column()
-  availability!: string; // e.g., "Mon/Wed 2-4PM"
+  availability!: string;
 
   @Column()
-  academicCreds!: string; // e.g., "BSc Computer Science"
+  academicCreds!: string;
 
   @OneToMany(() => ApplicationSkill, (appSkill) => appSkill.application)
   skills!: ApplicationSkill[];
+
+  @OneToMany(() => TutorSelection, (ts) => ts.application)
+  tutorSelections!: TutorSelection[];
 }

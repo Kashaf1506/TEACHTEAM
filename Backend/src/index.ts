@@ -8,6 +8,7 @@ const courseRouter          = require('./routes/course.routes').default;
 const lecturerCourseRouter  = require('./routes/lecturer-course.routes').default;
 const applicationRouter     = require('./routes/application.routes').default;
 const skillRouter           = require('./routes/skill.routes').default;
+const tutorSelectionRouter  = require('./routes/tutor-selection.routes').default;  // ← new import
 
 const PORT = process.env.PORT || 3001;
 
@@ -91,6 +92,12 @@ async function startServer() {
       "/skills",
       (req, res, next) => { console.log('📨 Request reached /skills'); next(); },
       skillRouter
+    );
+    // Tutor Selections  ← new route mount
+    app.use(
+      "/tutor-selections",
+      (req, res, next) => { console.log('📨 Request reached /tutor-selections'); next(); },
+      tutorSelectionRouter
     );
 
     // Route debugger

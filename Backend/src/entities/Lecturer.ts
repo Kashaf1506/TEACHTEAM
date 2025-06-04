@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 import { LecturerCourse } from './LecturerCourse';
+import { TutorSelection } from './TutorSelection';  
 
 @Entity()
 export class Lecturer {
@@ -23,4 +24,7 @@ export class Lecturer {
 
   @OneToMany(() => LecturerCourse, (lc) => lc.lecturer)
   lecturerCourses!: LecturerCourse[];
+
+  @OneToMany(() => TutorSelection, (ts) => ts.lecturer)
+  tutorSelections!: TutorSelection[];
 }
