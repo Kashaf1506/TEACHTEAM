@@ -23,11 +23,12 @@ bun dev
 ## Usage
 Once the application is running, you can:
 <!-- - **Sign Up**: Create a new account with your email and password.(out of scope for now)-->
-- **Sign In**: Log in with the credentials given below.
-- **Apply to Become a Tutor**: Once logged in, apply to become a tutor or view the applicants.
+-**Sign Up**: Sign up with any credentials.
+- **Sign In**: Log in with the credentials.
+- **Apply to Become a Tutor**: Once logged in, apply to become a tutor or view the applicants (based on what was signed in as).
 - **Sign Out**: Log out of your account.
 
-GitHub URL: https://github.com/rmit-fsd-2025-s1/s4104802-s4033877-a2
+GitHub URL: https://github.com/Kashaf1506/TEACHTEAM#
 
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
